@@ -163,7 +163,7 @@ Thứ tự: làm 2.1–2.5 trong console và ở backend trước (MO-02), sau �
 | Realtime Database | Create database, region `asia-southeast1`, chế độ locked | Lấy URL dạng `https://<project>-default-rtdb.asia-southeast1.firebasedatabase.app` |
 | Cloud Messaging | FCM API (V1) đã bật sẵn | Không cần làm gì thêm cho topic |
 | Performance Monitoring | Mở trang Performance, bấm Get started | Dữ liệu đầu tiên có thể mất vài giờ mới hiện |
-| Firebase AI Logic | Bật, chọn Gemini Developer API | Dùng cho MO-28; nên bật App Check trước khi demo công khai |
+| Firebase AI Logic | Bật, chọn Gemini Developer API | Dùng cho MO-28. App Check dùng debug provider khi phát triển và Play Integrity cho bản Android release. |
 
 Firestore và Realtime Database chọn cùng region và chọn ngay từ đầu, vì sau khi tạo thì không đổi được region.
 
@@ -208,18 +208,19 @@ FCM data: thông báo có `type` (tên dạng chấm như `booking.confirmed`), 
 
 ### 2.6 Cài vào app
 
-- [ ] Cài các gói (cùng một phiên bản chính, kiểm tra trên rnfirebase.io):
+- [ ] Cài các gói (cùng phiên bản, kiểm tra trên rnfirebase.io):
 
 ```bash
 npm i @react-native-firebase/app @react-native-firebase/auth \
   @react-native-firebase/database @react-native-firebase/firestore \
   @react-native-firebase/messaging @react-native-firebase/perf \
-  @react-native-firebase/ai
+  @react-native-firebase/ai @react-native-firebase/app-check
 ```
 
 - [ ] `android/build.gradle`: thêm classpath `com.google.gms:google-services` và `com.google.firebase:perf-plugin`.
 - [ ] `android/app/build.gradle`: apply `com.google.gms.google-services` và `com.google.firebase.firebase-perf`.
 - [ ] Build lại bằng `npm run android` (không dùng lại bản build cũ).
+
 - [ ] Đăng nhập:
 
 ```ts
@@ -238,6 +239,12 @@ await auth().signInWithCustomToken(firebaseToken);
   - [ ] Chạm vào push thì điều hướng theo `type`
 - [ ] Performance: trace tùy chỉnh `location_to_render`, `presence_publish` (MO-29). Request gọi bằng `fetch` từ JS không tự được đo; muốn đo thì bọc bằng `perf().newHttpMetric`.
 - [ ] Kết nối backend khi dev: emulator Android dùng `http://10.0.2.2:8080/api/v1`, điện thoại thật dùng IP LAN của máy chạy backend. Bản debug đã cho phép HTTP thường (`usesCleartextTraffic`).
+
+#### Kiểm tra Firebase AI Logic trên Android
+
+1. Mở AI Logic trong Firebase Console của project ghi trong `android/app/google-services.json` và hoàn tất thiết lập Gemini Developer API.
+2. Trên Android debug, gọi `getGeminiModel().generateContent('Trả lời đúng một từ: OK')` từ app đang chạy. Lấy token trong Logcat bằng `adb logcat -s DebugAppCheckProvider`, đăng ký token cho app Android trong **App Check → Apps → Manage debug tokens**, rồi thử lại. `getGeminiModel` nằm ở `src/firebase/ai.ts`.
+3. Khi phát hành Android, đăng ký Play Integrity và SHA-256 của chứng chỉ ký bản phát hành trên Firebase Console.
 
 ### 2.7 Realtime Database rules và emulator (MO-13)
 

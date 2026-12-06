@@ -12,6 +12,9 @@
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
+    "@react-native-firebase/ai": "27.2.0",
+    "@react-native-firebase/app": "27.2.0",
+    "@react-native-firebase/app-check": "27.2.0",
     "@react-native-masked-view/masked-view": "0.3.2",
     "@react-native/new-app-screen": "0.88.1",
     "@react-navigation/bottom-tabs": "^7.21.0",
