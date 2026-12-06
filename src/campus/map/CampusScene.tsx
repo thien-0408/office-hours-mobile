@@ -85,7 +85,7 @@ export type MapMarker = {
   z: number;
   acc?: number | null;
   floor?: number | null;
-  /** Dot fill. TODO(textures): replace with the person's photo/memoji texture. */
+  /** Dot fill. TODO(textures): use the person's portrait. */
   fill?: string;
 };
 

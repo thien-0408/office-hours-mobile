@@ -14,14 +14,14 @@ import {
   Icon,
   IconButton,
   ListRow,
-  MEMOJI_IMAGES,
+  PORTRAIT_IMAGES,
   Screen,
   SectionHeader,
   Seg,
   StatusGlyph,
   StatusPill,
   TopNav,
-  memojiFor,
+  portraitFor,
   statusGlyph,
   type StatusGlyphKind,
 } from '../src/components';
@@ -236,21 +236,21 @@ describe('components', () => {
     });
   });
 
-  describe('memoji', () => {
-    test('memojiFor returns same image for same id', () => {
+  describe('portraits', () => {
+    test('portraitFor returns same image for same id', () => {
       const idA = 'student-uuid-1234';
       const idB = 'lecturer-uuid-5678';
 
-      expect(memojiFor(idA)).toBe(memojiFor(idA));
-      expect(memojiFor(idB)).toBe(memojiFor(idB));
+      expect(portraitFor(idA)).toBe(portraitFor(idA));
+      expect(portraitFor(idB)).toBe(portraitFor(idB));
     });
 
-    test('memojiFor returns default image for empty id', () => {
-      expect(memojiFor('')).toBe(MEMOJI_IMAGES[0]);
+    test('portraitFor returns default image for empty id', () => {
+      expect(portraitFor('')).toBe(PORTRAIT_IMAGES[0]);
     });
 
-    test('exports 57 memoji images', () => {
-      expect(MEMOJI_IMAGES.length).toBe(57);
+    test('exports the bundled fallback portraits', () => {
+      expect(PORTRAIT_IMAGES.length).toBe(9);
     });
   });
 

@@ -5,7 +5,7 @@ export * from './Button';
 export * from './Field';
 export * from './Seg';
 export * from './Card';
-export * from './memoji';
+export * from './portraits';
 export * from './Avatar';
 export * from './StatusGlyph';
 export * from './StatusPill';

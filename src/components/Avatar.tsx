@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 import { Image, type ImageProps } from 'expo-image';
 import { colors, size as themeSize } from '../theme';
-import { memojiFor } from './memoji';
+import { portraitFor } from './portraits';
 
 export type AvatarShape = 'round' | 'squircle';
 
@@ -23,10 +23,8 @@ export function Avatar({
   accessibilityLabel = 'Avatar',
   ...rest
 }: AvatarProps) {
-  const [hasError, setHasError] = useState(false);
-
-  const fallbackSource = memojiFor(id);
-  const resolvedSource = uri && !hasError ? { uri } : fallbackSource;
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const resolvedSource = uri && uri !== failedUri ? { uri } : portraitFor(id);
 
   const shapeRadius = shape === 'round' ? size / 2 : 14;
 
@@ -37,7 +35,9 @@ export function Avatar({
       contentFit="cover"
       transition={150}
       onError={e => {
-        setHasError(true);
+        if (uri) {
+          setFailedUri(uri);
+        }
         onError?.(e);
       }}
       style={[

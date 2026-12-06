@@ -13,7 +13,7 @@ export type NowCardProps = {
   /** "Bắt đầu sau 12 phút · 306.B11" or "Đang diễn ra". */
   subtitle: string;
   avatarUri?: string | null;
-  /** Id for the memoji fallback. */
+  /** ID for the fallback portrait. */
   avatarId?: string;
   /** Tap the card. */
   onPress: () => void;

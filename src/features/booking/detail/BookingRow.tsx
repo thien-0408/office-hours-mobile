@@ -20,7 +20,7 @@ export function BookingRow({
     <ListRow
       title={who.name}
       subtitle={bookingSubtitle(booking)}
-      // Booking DTO carries no photoUrl, so the avatar falls back to the memoji for this id.
+      // The booking DTO has no photo URL. Use the portrait assigned to this ID.
       avatarId={who.id}
       trailing={
         <StatusPill

@@ -12,7 +12,7 @@ export type LecturerRowProps = {
   onPress: (lecturer: Lecturer) => void;
 };
 
-/** Vertical list row: 48px photo (memoji fallback), name, department. No leading icon. */
+/** Vertical list row with a 48px portrait, name, and department. */
 function LecturerRowBase({ lecturer, onPress }: LecturerRowProps) {
   const subtitle = lecturerSubtitle(lecturer);
   return (
