@@ -7,6 +7,8 @@ App React Native cho môn CSW434, dùng chung backend với web.
 | [MOBILE-PLAN.md](MOBILE-PLAN.md) | Phase, task và kết quả tìm hiểu campus |
 | [CHECKLIST.md](CHECKLIST.md) | Tiến độ |
 | [CONVENTIONS.md](CONVENTIONS.md) | Quy ước code |
+| [SCREENS-FIREBASE.md](SCREENS-FIREBASE.md) · [Backend và Firebase](docs/BACKEND-FIREBASE-SETUP.md) | Cấu hình môi trường dev, tích hợp Android và kết quả kiểm tra Firebase |
+| [Báo cáo mobile](docs/OFFICEHOURS-MOBILE-REPORT.md) · [Ảnh minh chứng](report-screenshots/README.md) | Tư liệu đồ án, ảnh chụp Android và chú thích theo tính năng |
 | [PROJECT-HUB.md](https://github.com/thien-0408/office-hours/blob/main/docs/PROJECT-HUB.md) | Bản đồ cả 3 repo |
 
 ---
@@ -36,6 +38,8 @@ yarn start
 With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
 
 ### Android
+
+Trước khi build, đặt file cấu hình Firebase của package `vn.edu.eiu.officehours` tại `android/app/google-services.json`. Trên máy thật qua USB, chạy `adb reverse tcp:8080 tcp:8080` để app dùng được backend local theo URL mặc định. [Hướng dẫn backend và Firebase](docs/BACKEND-FIREBASE-SETUP.md)
 
 ```sh
 # Using npm

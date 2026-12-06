@@ -3,7 +3,7 @@
 Ảnh chân dung trong thư mục này chỉ để làm mock. Đây không phải giảng viên hay sinh viên EIU thật, và tên gắn với ảnh là tên đặt ra.
 
 - Nguồn: https://i.pravatar.cc (ảnh gốc từ Unsplash), tải về ngày 12/11/2026, thu về 480×480.
-- Không dùng các ảnh này trong app thật. App thật lấy `photoUrl` do giảng viên tự tải lên; chưa có ảnh thì dùng memoji.
+- Bộ ảnh này dành cho mock. App dùng `photoUrl` khi có và chuyển sang chân dung Unsplash đóng gói nếu thiếu hoặc ảnh tải lỗi. [Nguồn ảnh trong app](../../../assets/portraits/README.md)
 
 | File | Vai trong mock |
 |---|---|

@@ -8,13 +8,17 @@ Tick màn hình khi đã nối API thật (không còn dữ liệu giả), cùng
 
 ## 1. Màn hình và tính năng
 
-Ký hiệu vai trò: **SV** sinh viên, **GV** giảng viên, **AD** admin. Đường dẫn API tính từ `/api/v1`. Dấu ➕ là màn hình chưa có trong 24 màn hình của MOBILE-PLAN §7, nhưng backend đã có API.
+Ký hiệu vai trò: **SV** sinh viên, **GV** giảng viên, **AD** admin. Đường dẫn API tính từ `/api/v1`. Số màn khớp với MOBILE-PLAN §7 và mock ở `docs/mockups-mochy/`. Dấu ➕ là màn được thêm sau bản 24 màn đầu tiên, vì backend đã có API.
 
 ### Tài khoản
 
+- [ ] **0. Chào mừng** `WelcomeScreen` · tất cả · MO-04
+  - [ ] Chỉ hiện ở lần mở app đầu tiên (lưu cờ trên máy), sau đó vào thẳng Đăng nhập. Không gọi API
+
 - [ ] **1. Đăng nhập** `LoginScreen` · tất cả · MO-04
   - [ ] `POST /auth/login`, lưu `accessToken` và `refreshToken` bằng `expo-secure-store`
-  - [ ] Sau đăng nhập: `GET /users/me`, `POST /realtime/firebase-token`, `signInWithCustomToken`, subscribe FCM topic `user-<uuid>`
+  - [x] Android gọi `GET /users/me`, `POST /realtime/firebase-token` và `signInWithCustomToken` khi đăng nhập hoặc khôi phục phiên
+  - [ ] Đăng ký FCM topic `user-<uuid>` sau khi đăng nhập
   - [ ] Xử lý `429 AUTH_RATE_LIMITED`, hiện thời gian chờ theo header `Retry-After`
 - [ ] **2. Đăng ký** `RegisterScreen` · SV, GV · MO-04
   - [ ] `POST /auth/register` (chỉ chọn `STUDENT` hoặc `LECTURER`), xong thì quay về đăng nhập
@@ -39,7 +43,8 @@ Ký hiệu vai trò: **SV** sinh viên, **GV** giảng viên, **AD** admin. Đư
   - [ ] Ngôn ngữ `en`/`vi`, gửi qua header `Accept-Language`
   - [ ] Công tắc chia sẻ vị trí, nút xóa dữ liệu vị trí
   - [ ] ➕ Đổi mật khẩu `POST /users/me/change-password`
-  - [ ] Đăng xuất: `POST /auth/logout`, hủy subscribe FCM, `signOut` Firebase, xóa token
+  - [x] Android gọi `POST /auth/logout`, xóa token và đăng xuất Firebase
+  - [ ] Hủy đăng ký FCM khi đăng xuất
 - [ ] **8. Thông báo** `NotificationsScreen` · tất cả · MO-20
   - [ ] Danh sách từ Firestore `users/{uid}/notifications` (realtime) hoặc `GET /notifications?unreadOnly=`
   - [ ] `POST /notifications/{id}/read`, `POST /notifications/read-all`
@@ -145,11 +150,11 @@ Thứ tự: làm 2.1–2.5 trong console và ở backend trước (MO-02), sau �
 
 ### 2.1 Tạo project và app Android
 
-- [ ] Tạo Firebase project (ví dụ `officehours-eiu`). Google Analytics không bắt buộc.
-- [ ] Add app Android, package `vn.edu.eiu.officehours` (khớp `applicationId` trong `android/app/build.gradle`).
+- [x] Project dev `officehours-a5acd` đã có. Google Analytics không bắt buộc.
+- [x] Đã đăng ký app Android package `vn.edu.eiu.officehours`, khớp `applicationId` trong `android/app/build.gradle`.
 - [ ] Thêm SHA-1 của debug keystore: `cd android && ./gradlew signingReport`. Đăng nhập bằng custom token không cần SHA-1, nhưng thêm sẵn để sau này không phải quay lại.
-- [ ] Tải `google-services.json`, đặt vào `android/app/`.
-- [ ] Repo đang public, nên thêm `android/app/google-services.json` vào `.gitignore` và gửi file này riêng cho thành viên. File không chứa bí mật như service account, nhưng không cần đưa lên công khai.
+- [x] Build debug trên máy thử đã dùng `android/app/google-services.json`. Đặt bản cấu hình của project vào cùng đường dẫn trên từng máy build.
+- [x] `android/app/google-services.json` nằm trong `.gitignore`. File service account chỉ dùng phía backend và được giữ ngoài repo.
 
 ### 2.2 Bật các dịch vụ
 
@@ -160,7 +165,7 @@ Thứ tự: làm 2.1–2.5 trong console và ở backend trước (MO-02), sau �
 | Realtime Database | Create database, region `asia-southeast1`, chế độ locked | Lấy URL dạng `https://<project>-default-rtdb.asia-southeast1.firebasedatabase.app` |
 | Cloud Messaging | FCM API (V1) đã bật sẵn | Không cần làm gì thêm cho topic |
 | Performance Monitoring | Mở trang Performance, bấm Get started | Dữ liệu đầu tiên có thể mất vài giờ mới hiện |
-| Firebase AI Logic | Bật, chọn Gemini Developer API | Dùng cho MO-28; nên bật App Check trước khi demo công khai |
+| Firebase AI Logic | Bật, chọn Gemini Developer API | Dùng cho MO-28. App Check dùng debug provider khi phát triển và Play Integrity cho bản Android release. |
 
 Firestore và Realtime Database chọn cùng region và chọn ngay từ đầu, vì sau khi tạo thì không đổi được region.
 
@@ -177,7 +182,7 @@ FIREBASE_PROJECT_ID=officehours-eiu
 FIREBASE_DATABASE_URL=https://officehours-eiu-default-rtdb.asia-southeast1.firebasedatabase.app
 ```
 
-- [ ] Kiểm tra: đăng nhập, gọi `POST /realtime/firebase-token`, phải nhận `200 { firebaseToken }`. Nhận `503 REALTIME_DISABLED` nghĩa là chưa bật, `502 REALTIME_UPSTREAM_FAILED` nghĩa là credentials sai.
+- [x] Backend dev trả `200 { firebaseToken }` và Android dùng token này để mở phiên Firebase. `503 REALTIME_DISABLED` nghĩa là Firebase đang tắt trên backend. `502 REALTIME_UPSTREAM_FAILED` cần đối chiếu log backend để tìm lỗi từ Firebase.
 - [ ] Thiếu `FIREBASE_DATABASE_URL` thì backend bỏ qua việc ghi `/activeBookings` và chỉ log một cảnh báo.
 
 ### 2.4 Dữ liệu backend đẩy lên Firebase
@@ -205,28 +210,21 @@ FCM data: thông báo có `type` (tên dạng chấm như `booking.confirmed`), 
 
 ### 2.6 Cài vào app
 
-- [ ] Cài các gói (cùng một phiên bản chính, kiểm tra trên rnfirebase.io):
+- [ ] Cài các gói (cùng phiên bản, kiểm tra trên rnfirebase.io):
 
 ```bash
 npm i @react-native-firebase/app @react-native-firebase/auth \
   @react-native-firebase/database @react-native-firebase/firestore \
   @react-native-firebase/messaging @react-native-firebase/perf \
-  @react-native-firebase/ai
+  @react-native-firebase/ai @react-native-firebase/app-check
 ```
 
 - [ ] `android/build.gradle`: thêm classpath `com.google.gms:google-services` và `com.google.firebase:perf-plugin`.
 - [ ] `android/app/build.gradle`: apply `com.google.gms.google-services` và `com.google.firebase.firebase-perf`.
 - [ ] Build lại bằng `npm run android` (không dùng lại bản build cũ).
-- [ ] Đăng nhập:
 
-```ts
-const { firebaseToken } = await api.post('/realtime/firebase-token');
-await auth().signInWithCustomToken(firebaseToken);
-// auth().currentUser.uid === UUID của user trên backend
-// role nằm trong token claims: (await auth().currentUser.getIdTokenResult()).claims.role
-```
-
-- [ ] Token Firebase tự làm mới; nếu backend tắt Firebase (`503`) thì app vẫn chạy được phần REST.
+- [x] Android dùng `getFirebaseToken()` và `signInWithCustomToken(getAuth(), firebaseToken)`. Phiên app chỉ báo Firebase sẵn sàng khi UID trùng UUID trên backend. [Vòng đời phiên](src/features/auth/session/SessionProvider.tsx)
+- [x] Firebase SDK tự làm mới token. Nếu backend tắt Firebase (`503`), app vẫn chạy phần REST.
 - [ ] FCM:
   - [ ] Android 13 trở lên: xin quyền `POST_NOTIFICATIONS`
   - [ ] Sau đăng nhập `messaging().subscribeToTopic('user-' + uid)`, khi đăng xuất `unsubscribeFromTopic`
@@ -236,53 +234,33 @@ await auth().signInWithCustomToken(firebaseToken);
 - [ ] Performance: trace tùy chỉnh `location_to_render`, `presence_publish` (MO-29). Request gọi bằng `fetch` từ JS không tự được đo; muốn đo thì bọc bằng `perf().newHttpMetric`.
 - [ ] Kết nối backend khi dev: emulator Android dùng `http://10.0.2.2:8080/api/v1`, điện thoại thật dùng IP LAN của máy chạy backend. Bản debug đã cho phép HTTP thường (`usesCleartextTraffic`).
 
+#### Kiểm tra Firebase AI Logic trên Android
+
+1. Mở AI Logic trong Firebase Console của project ghi trong `android/app/google-services.json` và hoàn tất thiết lập Gemini Developer API.
+2. Trên Android debug, gọi `getGeminiModel().generateContent('Trả lời đúng một từ: OK')` từ app đang chạy. Lấy token trong Logcat bằng `adb logcat -s DebugAppCheckProvider`, đăng ký token cho app Android trong **App Check → Apps → Manage debug tokens**, rồi thử lại. `getGeminiModel` nằm ở `src/firebase/ai.ts`.
+3. Khi phát hành Android, đăng ký Play Integrity và SHA-256 của chứng chỉ ký bản phát hành trên Firebase Console.
+
 ### 2.7 Realtime Database rules và emulator (MO-13)
 
-Backend chưa có rules cho Realtime Database; repo mobile giữ file này. Bản nháp `database.rules.json`:
-
-```json
-{
-  "rules": {
-    ".read": false,
-    ".write": false,
-    "activeBookings": {
-      "$bookingId": {
-        ".read": "auth != null && (data.child('studentId').val() === auth.uid || data.child('lecturerId').val() === auth.uid)",
-        ".write": false
-      }
-    },
-    "bookingLive": {
-      "$bookingId": {
-        ".read": "auth != null && (root.child('activeBookings').child($bookingId).child('studentId').val() === auth.uid || root.child('activeBookings').child($bookingId).child('lecturerId').val() === auth.uid)",
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid && (root.child('activeBookings').child($bookingId).child('studentId').val() === auth.uid || root.child('activeBookings').child($bookingId).child('lecturerId').val() === auth.uid) && (!newData.exists() || (now >= root.child('activeBookings').child($bookingId).child('startAtMs').val() && now <= root.child('activeBookings').child($bookingId).child('endAtMs').val() + 900000))",
-          ".validate": "newData.hasChildren(['building', 'x', 'z', 'acc', 'updatedAt']) && (!newData.child('floor').exists() || (newData.child('floor').isNumber() && newData.child('floor').val() >= -2 && newData.child('floor').val() <= 20)) && (!newData.child('floorSource').exists() || newData.child('floorSource').val().matches(/^(baro|manual|room)$/))"
-        }
-      }
-    },
-    "presence": {
-      ".read": "auth != null",
-      "$uid": {
-        ".write": "auth != null && auth.uid === $uid && auth.token.role === 'LECTURER'"
-      }
-    }
-  }
-}
-```
+Backend chưa có rules cho Realtime Database; repo mobile giữ file [`database.rules.json`](database.rules.json). Lý do của từng rule nằm ở [`firebase/README.md`](firebase/README.md). Payload `/bookingLive/{bookingId}/{uid}`: `building` (chuỗi 1–16 ký tự), `x`, `z` (số, ±1000 m), `acc` (0–200), `updatedAt` (epoch ms, lệch `now` tối đa 60 s), `floor` (số nguyên −2..20, tùy chọn), `floorSource` (`baro` | `manual` | `room`, tùy chọn); field khác bị từ chối. Payload `/presence/{uid}`: `{ status: IN_ROOM | ON_CAMPUS | AWAY, updatedAt }` (đề xuất của mobile, chờ chốt).
 
 **Khung giờ:** chỉ ghi được vị trí từ `startAtMs` đến `endAtMs` + 15 phút (900000 ms), lấy từ `/activeBookings` do backend ghi. Xóa vị trí của chính mình (`onDisconnect().remove()`) thì luôn được, miễn booking còn trong `/activeBookings`. Muốn cho chia sẻ sớm hơn giờ bắt đầu (ví dụ để đi tới phòng) thì đổi `now >= startAtMs` thành `now >= startAtMs - 900000`. App vẫn nên tự tắt chia sẻ ngoài khung giờ để không bị rules từ chối liên tục.
 
-- [ ] `firebase init emulators`: chọn Auth, Firestore, Database; tạo `firebase.json` ở repo mobile
-- [ ] Test rules bằng `@firebase/rules-unit-testing`:
-  - [ ] Không ghi được `/bookingLive/{id}/{uid người khác}`
-  - [ ] Không ghi được vị trí trước `startAtMs` hoặc sau `endAtMs` + 15 phút
-  - [ ] Người ngoài booking không đọc được `/bookingLive/{id}`
-  - [ ] Sinh viên không ghi được `/presence`
-  - [ ] Không ai ghi được `/activeBookings`
-- [ ] Deploy: `firebase deploy --only database --project <project-id>`
+- [x] `firebase.json` và `.firebaserc` (project `demo-officehours`, chỉ chạy offline) đã có. Chạy `npm run test:rules`; chỉ cần Database emulator (cần Java)
+- [x] Test rules bằng `@firebase/rules-unit-testing` (`firebase/tests/database.rules.test.ts`, 34 test):
+  - [x] Không ghi được `/bookingLive/{id}/{uid người khác}`
+  - [x] Không ghi được vị trí trước `startAtMs` hoặc sau `endAtMs` + 15 phút
+  - [x] Người ngoài booking không đọc được `/bookingLive/{id}`
+  - [x] Sinh viên không ghi được `/presence`
+  - [x] Không ai ghi được `/activeBookings`
+- [x] Rules đang deploy trên `officehours-a5acd` khớp repo. Khi cần áp dụng thay đổi cho đúng project, dùng `npx firebase deploy --only database --project <project-id>`.
+
+Lưu ý: backend xóa `/activeBookings/{id}` khi booking bị hủy hoặc đã kết thúc, và bỏ qua hẳn nếu `FIREBASE_DATABASE_URL` trống. Khi node đã bị xóa thì mọi lần ghi vị trí đều bị từ chối, nên 15 phút gia hạn chỉ có tác dụng khi node vẫn còn.
 
 ### 2.8 Kiểm tra toàn luồng
 
+- [x] Phía cloud đã đối chiếu booking, thông báo và khung giờ từ PostgreSQL trên Firestore và RTDB. Các bài đọc bằng UID tham gia thành công, còn UID ngoài booking bị chặn.
+- [x] FCM v1 chấp nhận payload thử với `validate_only`. Nghiệm thu nhận push trên thiết bị nằm ở các mục bên dưới.
 - [ ] Hai tài khoản trên hai máy: SV đặt, GV duyệt, cả hai thấy Firestore `bookings` đổi ngay và nhận push
 - [ ] `/activeBookings/{id}` xuất hiện sau khi duyệt và biến mất khi hủy hoặc hoàn thành
 - [ ] Hai máy thấy nhau trong `/bookingLive` lúc đến giờ hẹn

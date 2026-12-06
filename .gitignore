@@ -28,6 +28,7 @@ build/
 .idea
 .gradle
 local.properties
+/android/app/google-services.json
 *.iml
 *.hprof
 .cxx/
@@ -90,3 +91,7 @@ docs/campus/reference/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# Firebase emulator logs
+*-debug.log
+.firebase/

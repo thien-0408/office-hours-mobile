@@ -2,7 +2,9 @@
 
 > Nguồn: [realidkroo/Mochy-Music](https://github.com/realidkroo/Mochy-Music), commit `ca10089` (12/11/2026). Mochy là app nghe nhạc Android viết bằng Kotlin và Jetpack Compose, giấy phép **GPL-3.0**. Tài liệu này chỉ ghi lại **ý tưởng thiết kế và thông số**, không chép code. Code Kotlin cũng không dùng thẳng được cho React Native; chép nguyên văn còn kéo theo nghĩa vụ GPL.
 >
-> Đọc kèm: `docs/mockups/index.html` (design hiện tại lấy từ web), `SCREENS-FIREBASE.md`, `MOBILE-PLAN.md`.
+> Đọc kèm: `docs/mockups-mochy/index.html` (mock đã chốt), `SCREENS-FIREBASE.md`, `MOBILE-PLAN.md`. Số màn trong file này theo MOBILE-PLAN §7.
+>
+> **Đọc §8 trước.** §1–7 là ghi chép lúc khảo sát, có chỗ đã bị §8 thay: app dark-first (không phải sáng làm mặc định), font Inter (không phải Plus Jakarta Sans). Giá trị token chuẩn nằm ở `:root` trong `docs/mockups-mochy/mochy.css`, không phải các số ở §6.
 
 ---
 
@@ -100,7 +102,7 @@ Không dùng Material You. App dùng bảng màu riêng để giao diện luôn 
 | Hiện nội dung lần lượt + khung xương | ✅ | Mọi danh sách tải qua React Query |
 | Số đếm kiểu đồng hồ cơ | ✅ | Ô thống kê trên dashboard, đồng hồ đếm ngược của offer (màn 16) |
 | Hero 60% màn hình | ❌ | Dashboard cần đưa thông tin lên trước. Thẻ "Next up" cao tối đa khoảng 30% |
-| Lấy màu từ ảnh bìa | ❌ | OfficeHours không có ảnh bìa; memoji quá nhỏ để lấy màu |
+| Lấy màu từ ảnh bìa | ❌ | App dùng ảnh hồ sơ hoặc chân dung dự phòng. Màu nền hiện lấy từ bảng màu cố định. |
 | Nhiều kiểu player để chọn | ❌ | Không liên quan |
 
 ---
@@ -157,7 +159,7 @@ Ký hiệu độ khó: 🟢 dễ (< ½ ngày) · 🟡 trung bình (1–2 ngày) 
 
 ## 5. Thư viện cần thêm
 
-So với bảng ở `docs/mockups/index.html`, cần thêm:
+So với bảng thư viện ở MOBILE-PLAN §5, cần thêm:
 
 | Gói | Dùng cho | Bắt buộc? |
 |---|---|---|
@@ -240,14 +242,14 @@ Các app lớn trông hiện đại vì **nội dung thật** (ảnh, logo dịc
 | Nội dung | Nguồn | Dùng ở |
 |---|---|---|
 | Ảnh giảng viên | `photoUrl` (`LecturerMapper`, `SuggestedSlotResponse`) | Dashboard, tìm kiếm, chi tiết giảng viên (header kiểu trang nghệ sĩ), lịch hẹn, thông báo, chat |
-| Ảnh sinh viên | Memoji, hoặc ảnh khi đã có upload | Danh sách duyệt, chat, admin |
+| Ảnh sinh viên | Ảnh hồ sơ nếu có, mặc định dùng chân dung minh họa | Danh sách duyệt, chat, admin |
 | Logo dịch vụ họp | Tên miền của `meetingUrl` → Zoom, Google Meet, Teams | Nút "Tham gia trên Zoom" ở lịch hẹn online |
 | Logo ứng dụng ngoài | Gmail, Google Calendar | Màn "Kiểm tra hộp thư", "Thêm vào lịch" |
 | Số liệu, ngày giờ | API | Số lớn, khối ngày `18 / TH 11`, thời gian dạng chữ |
 
 - **Ảnh giảng viên là "ảnh bìa" của app.** Header chi tiết giảng viên: ảnh tràn viền, mờ dần xuống nền đen. Nền thẻ nhuốm theo màu chủ đạo của ảnh; tốt nhất backend tính sẵn màu này khi upload.
-- **Ảnh dự phòng là memoji**, không dùng icon người hay chữ cái viết tắt.
-- **Ảnh phải được người trong ảnh đồng ý.** Giảng viên tự tải lên. Không lấy ảnh từ website trường khi chưa xin phép.
+- **Ảnh dự phòng là chân dung Unsplash được lưu trong app.** Cùng một UID dùng cùng một chân dung trên avatar và ảnh bìa. [Nguồn ảnh](../assets/portraits/README.md)
+- **Ảnh hồ sơ thật cần sự đồng ý của người trong ảnh.** Giảng viên tự tải ảnh hồ sơ lên. Ảnh stock minh họa giao diện và không xác minh danh tính tài khoản.
 
 ### 8.3 Giới hạn icon
 Icon nét (Lucide, đơn sắc) **chỉ dùng ở**:
@@ -316,3 +318,13 @@ Ngoài đen, trắng và các sắc xám, màu chỉ xuất hiện ở:
 - Tầng ước lượng hiện nhãn viền nét đứt; tầng chọn tay hoặc phòng thật hiện nhãn viền liền.
 - Chấm người trên map là ảnh tròn có viền trắng, không phải chấm màu. Vòng sai số là vòng tròn trắng 8% theo `acc`.
 - Phòng đích là khối trắng sáng duy nhất trên map; mọi block khác xám.
+
+### 8.11 Chuyển động
+Thông số lấy từ code Compose của Mochy Music (`PopupSheet.kt`, `Press3D.kt`, `RevealOnAppear.kt`, `ContainerTransform.kt`). Giá trị thật nằm ở `springs` và `motion` trong `src/theme/tokens.ts`; §6 chỉ là bản đề xuất ban đầu.
+- **Bottom sheet:** mọi sheet dùng `<Sheet>` (`src/components/motion/Sheet.tsx`), không dùng `Modal animationType="slide"`. Một spring không nảy (damping 1.0, độ cứng 200) cho mọi chuyển động. Kéo thanh nắm hoặc tiêu đề xuống quá 35% chiều cao, hoặc vuốt nhanh hơn 1200 px/s, thì sheet đóng và spring nhận luôn vận tốc ngón tay. Nền mờ theo vị trí sheet, app phía sau thu nhỏ 6% và bo góc (`SheetRecede`). Sheet mở từ trong một sheet khác thì không làm app thu nhỏ thêm.
+- **Nhấn:** nút, hàng và thẻ thu còn 0.97 (spring không nảy độ cứng 420, nhả ra nảy nhẹ). Thẻ nghiêng tối đa 6° theo ngón tay. Nút icon tròn thu còn 0.86 rồi nảy lại (damping 0.54, độ cứng 720).
+- **Tải nội dung:** dùng `<Loadable>`. Khung xương mờ đi trong 240 ms, nghỉ một nhịp, rồi nội dung hiện ra và trượt lên 16 dp trong 520 ms theo đường cong `(0.2, 0, 0, 1)`. Chỉ lần chuyển từ đang tải sang đã tải mới có hiệu ứng; dữ liệu có sẵn trong cache thì hiện ngay.
+- **Danh sách:** bọc mỗi hàng trong `<Reveal id>`. Các hàng xuất hiện cùng lúc chạy lần lượt cách nhau 55 ms, tối đa 6 bước. Mỗi id chỉ chạy một lần trong phiên.
+- **Chuyển màn:** stack dùng `ios_from_right`, nên màn phía dưới lùi lại theo kiểu parallax. Quầng sáng nền chỉ chạy ở màn đang được focus.
+- **Rung:** dùng `haptic` (`src/components/motion/haptics.ts`) và giữ ít: rung nhẹ khi đổi lựa chọn (Seg, tab, công tắc, picker), khi chạm thẻ, và khi đặt hoặc đổi lịch thành công.
+- Khi bật "giảm chuyển động" của hệ thống: sheet mở và đóng tức thì, `Reveal` và `Loadable` không chạy, quầng sáng đứng yên.

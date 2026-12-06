@@ -1,9 +1,4 @@
 {
   "name": "OfficeHoursMobile",
-  "displayName": "OfficeHoursMobile",
-  "plugins": [
-    "expo-image",
-    "expo-font",
-    "expo-status-bar"
-  ]
+  "displayName": "OfficeHoursMobile"
 }

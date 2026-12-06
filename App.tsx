@@ -1,16 +1,60 @@
-import React from 'react';
-import { StatusBar } from 'expo-status-bar';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { MockNavigator } from './src/navigation/MockNavigator';
+import { DarkTheme, NavigationContainer } from '@react-navigation/native';
+import { QueryClientProvider } from '@tanstack/react-query';
+import {
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+  useFonts,
+} from '@expo-google-fonts/inter';
+import { queryClient } from './src/api/queryClient';
+import { GlassProvider, SheetRecede } from './src/components/motion';
+import { SessionProvider } from './src/features/auth/session/SessionProvider';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { colors } from './src/theme';
 
-export default function App() {
+const navTheme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: colors.bg },
+};
+
+function App() {
+  const [fontsLoaded] = useFonts({
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
+  });
+
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
-        <MockNavigator />
+        <StatusBar barStyle="light-content" />
+        {fontsLoaded ? (
+          <QueryClientProvider client={queryClient}>
+            <SessionProvider>
+              <GlassProvider>
+                <SheetRecede>
+                  <NavigationContainer theme={navTheme}>
+                    <RootNavigator />
+                  </NavigationContainer>
+                </SheetRecede>
+              </GlassProvider>
+            </SessionProvider>
+          </QueryClientProvider>
+        ) : (
+          <View style={styles.root} />
+        )}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+});
+
+export default App;
