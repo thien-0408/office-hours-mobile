@@ -102,7 +102,7 @@ Không dùng Material You. App dùng bảng màu riêng để giao diện luôn 
 | Hiện nội dung lần lượt + khung xương | ✅ | Mọi danh sách tải qua React Query |
 | Số đếm kiểu đồng hồ cơ | ✅ | Ô thống kê trên dashboard, đồng hồ đếm ngược của offer (màn 16) |
 | Hero 60% màn hình | ❌ | Dashboard cần đưa thông tin lên trước. Thẻ "Next up" cao tối đa khoảng 30% |
-| Lấy màu từ ảnh bìa | ❌ | OfficeHours không có ảnh bìa; memoji quá nhỏ để lấy màu |
+| Lấy màu từ ảnh bìa | ❌ | App dùng ảnh hồ sơ hoặc chân dung dự phòng. Màu nền hiện lấy từ bảng màu cố định. |
 | Nhiều kiểu player để chọn | ❌ | Không liên quan |
 
 ---
@@ -242,14 +242,14 @@ Các app lớn trông hiện đại vì **nội dung thật** (ảnh, logo dịc
 | Nội dung | Nguồn | Dùng ở |
 |---|---|---|
 | Ảnh giảng viên | `photoUrl` (`LecturerMapper`, `SuggestedSlotResponse`) | Dashboard, tìm kiếm, chi tiết giảng viên (header kiểu trang nghệ sĩ), lịch hẹn, thông báo, chat |
-| Ảnh sinh viên | Memoji, hoặc ảnh khi đã có upload | Danh sách duyệt, chat, admin |
+| Ảnh sinh viên | Ảnh hồ sơ nếu có, mặc định dùng chân dung minh họa | Danh sách duyệt, chat, admin |
 | Logo dịch vụ họp | Tên miền của `meetingUrl` → Zoom, Google Meet, Teams | Nút "Tham gia trên Zoom" ở lịch hẹn online |
 | Logo ứng dụng ngoài | Gmail, Google Calendar | Màn "Kiểm tra hộp thư", "Thêm vào lịch" |
 | Số liệu, ngày giờ | API | Số lớn, khối ngày `18 / TH 11`, thời gian dạng chữ |
 
 - **Ảnh giảng viên là "ảnh bìa" của app.** Header chi tiết giảng viên: ảnh tràn viền, mờ dần xuống nền đen. Nền thẻ nhuốm theo màu chủ đạo của ảnh; tốt nhất backend tính sẵn màu này khi upload.
-- **Ảnh dự phòng là memoji**, không dùng icon người hay chữ cái viết tắt.
-- **Ảnh phải được người trong ảnh đồng ý.** Giảng viên tự tải lên. Không lấy ảnh từ website trường khi chưa xin phép.
+- **Ảnh dự phòng là chân dung Unsplash được lưu trong app.** Cùng một UID dùng cùng một chân dung trên avatar và ảnh bìa. [Nguồn ảnh](../assets/portraits/README.md)
+- **Ảnh hồ sơ thật cần sự đồng ý của người trong ảnh.** Giảng viên tự tải ảnh hồ sơ lên. Ảnh stock minh họa giao diện và không xác minh danh tính tài khoản.
 
 ### 8.3 Giới hạn icon
 Icon nét (Lucide, đơn sắc) **chỉ dùng ở**:
