@@ -244,7 +244,8 @@ function NextMeetingCard({
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       />
-      <Glass style={styles.featurePill}>
+      {/* Blurring a target from one of its own descendants recurses on Android. */}
+      <Glass level="solid" style={styles.featurePill}>
         <StatusPill
           status="CONFIRMED"
           label="Đã xác nhận"
