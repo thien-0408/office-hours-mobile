@@ -29,7 +29,11 @@ Firestore rules nằm ở repo backend (`OfficeHours/firebase/firestore.rules`),
 - `/activeBookings/{bookingId}`: `studentId`, `lecturerId` (UUID dạng chuỗi), `startAt`, `endAt` (ISO), `startAtMs`, `endAtMs` (epoch ms). Nguồn: `realtime/service/ActiveBookingProjection.java`.
 - Custom token: `uid` = UUID user, claim `role` = `STUDENT`, `LECTURER` hoặc `ADMIN`. Nguồn: `FirebaseTokenServiceImplementation.java`.
 
-## Deploy (khi có project thật, MO-02)
+## Kiểm tra rules trên project dev
+
+Rules đang deploy trên `officehours-a5acd` đã được đối chiếu với `database.rules.json`. Với booking demo, hai người tham gia đọc được metadata và tài khoản ngoài booking bị chặn đọc cả `/activeBookings/{id}` lẫn `/bookingLive/{id}`. Kiểm tra ghi vị trí hợp lệ, hết giờ và dọn dữ liệu khi ngắt kết nối hiện có bằng emulator. Luồng GPS trên hai máy cần SDK Database trong app. [Kết quả kiểm tra Firebase](../docs/BACKEND-FIREBASE-SETUP.md)
+
+Khi cần áp dụng rules mới, chạy lệnh với project đã xác nhận:
 
 ```bash
 npx firebase deploy --only database --project <project-id>

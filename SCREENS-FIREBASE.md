@@ -150,11 +150,11 @@ Thứ tự: làm 2.1–2.5 trong console và ở backend trước (MO-02), sau �
 
 ### 2.1 Tạo project và app Android
 
-- [ ] Tạo Firebase project (ví dụ `officehours-eiu`). Google Analytics không bắt buộc.
-- [ ] Add app Android, package `vn.edu.eiu.officehours` (khớp `applicationId` trong `android/app/build.gradle`).
+- [x] Project dev `officehours-a5acd` đã có. Google Analytics không bắt buộc.
+- [x] Đã đăng ký app Android package `vn.edu.eiu.officehours`, khớp `applicationId` trong `android/app/build.gradle`.
 - [ ] Thêm SHA-1 của debug keystore: `cd android && ./gradlew signingReport`. Đăng nhập bằng custom token không cần SHA-1, nhưng thêm sẵn để sau này không phải quay lại.
-- [ ] Tải `google-services.json`, đặt vào `android/app/`.
-- [ ] Repo đang public, nên thêm `android/app/google-services.json` vào `.gitignore` và gửi file này riêng cho thành viên. File không chứa bí mật như service account, nhưng không cần đưa lên công khai.
+- [x] Build debug trên máy thử đã dùng `android/app/google-services.json`. Đặt bản cấu hình của project vào cùng đường dẫn trên từng máy build.
+- [x] `android/app/google-services.json` nằm trong `.gitignore`. File service account chỉ dùng phía backend và được giữ ngoài repo.
 
 ### 2.2 Bật các dịch vụ
 
@@ -182,7 +182,7 @@ FIREBASE_PROJECT_ID=officehours-eiu
 FIREBASE_DATABASE_URL=https://officehours-eiu-default-rtdb.asia-southeast1.firebasedatabase.app
 ```
 
-- [ ] Kiểm tra: đăng nhập, gọi `POST /realtime/firebase-token`, phải nhận `200 { firebaseToken }`. Nhận `503 REALTIME_DISABLED` nghĩa là chưa bật, `502 REALTIME_UPSTREAM_FAILED` nghĩa là credentials sai.
+- [x] Backend dev trả `200 { firebaseToken }` và Android dùng token này để mở phiên Firebase. `503 REALTIME_DISABLED` nghĩa là Firebase đang tắt trên backend. `502 REALTIME_UPSTREAM_FAILED` cần đối chiếu log backend để tìm lỗi từ Firebase.
 - [ ] Thiếu `FIREBASE_DATABASE_URL` thì backend bỏ qua việc ghi `/activeBookings` và chỉ log một cảnh báo.
 
 ### 2.4 Dữ liệu backend đẩy lên Firebase
@@ -253,12 +253,14 @@ Backend chưa có rules cho Realtime Database; repo mobile giữ file [`database
   - [x] Người ngoài booking không đọc được `/bookingLive/{id}`
   - [x] Sinh viên không ghi được `/presence`
   - [x] Không ai ghi được `/activeBookings`
-- [ ] Deploy: `npx firebase deploy --only database --project <project-id>`
+- [x] Rules đang deploy trên `officehours-a5acd` khớp repo. Khi cần áp dụng thay đổi cho đúng project, dùng `npx firebase deploy --only database --project <project-id>`.
 
 Lưu ý: backend xóa `/activeBookings/{id}` khi booking bị hủy hoặc đã kết thúc, và bỏ qua hẳn nếu `FIREBASE_DATABASE_URL` trống. Khi node đã bị xóa thì mọi lần ghi vị trí đều bị từ chối, nên 15 phút gia hạn chỉ có tác dụng khi node vẫn còn.
 
 ### 2.8 Kiểm tra toàn luồng
 
+- [x] Phía cloud đã đối chiếu booking, thông báo và khung giờ từ PostgreSQL trên Firestore và RTDB. Các bài đọc bằng UID tham gia thành công, còn UID ngoài booking bị chặn.
+- [x] FCM v1 chấp nhận payload thử với `validate_only`. Nghiệm thu nhận push trên thiết bị nằm ở các mục bên dưới.
 - [ ] Hai tài khoản trên hai máy: SV đặt, GV duyệt, cả hai thấy Firestore `bookings` đổi ngay và nhận push
 - [ ] `/activeBookings/{id}` xuất hiện sau khi duyệt và biến mất khi hủy hoặc hoàn thành
 - [ ] Hai máy thấy nhau trong `/bookingLive` lúc đến giờ hẹn

@@ -189,7 +189,7 @@ Các phase M0–M3 không cần chờ booking backend nên làm được ngay. �
 | MO-14 | Hai máy thấy nhau qua `/bookingLive`, giới hạn tần suất, `onDisconnect` | 2 | Must | MO-09, MO-10, MO-13 |
 | MO-15 | Trạng thái giảng viên: Trong phòng, Trong trường, Vắng mặt | 1.5 | Must | MO-14 |
 
-MO-12 cần bật Firebase ở backend (`FIREBASE_ENABLED=true`) nhưng không cần code thêm.
+MO-12 đã được xác nhận trên Android với `FIREBASE_ENABLED=true`. App đổi custom token sau đăng nhập và khi khôi phục phiên. MO-14 và MO-15 vẫn cần transport RTDB trên mobile. [Tình trạng kiểm tra Firebase](docs/BACKEND-FIREBASE-SETUP.md)
 
 ### M4 — Booking
 

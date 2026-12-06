@@ -1,17 +1,17 @@
 # OfficeHours · Kiểm tra cấu hình backend và Firebase
 
-Kiểm tra trên `office-hours-backend`, nhánh `feature/realtime-hybrid`, commit `e07a53c`, và đối chiếu với cấu hình Android. Ngày 06/12/2026, backend local đã chạy với Firebase Admin, PostgreSQL và Redis. Health trả `UP`, đăng nhập REST thành công và endpoint cấp Firebase custom token trả `200`. Trạng thái trên VM triển khai vẫn cần xác nhận.
+Kiểm tra ngày 06/12/2026 trên backend local `feature/realtime-hybrid` tại `e07a53c`, app debug trên Android RMX3563 và Firebase project `officehours-a5acd`. Spring Boot chạy với PostgreSQL, Redis và Firebase Admin. Phạm vi dưới đây áp dụng cho môi trường dev. Trạng thái VM triển khai vẫn cần xác nhận.
 
 ## Kết quả nhanh
 
 | Hạng mục | Đã xác nhận | Việc còn lại |
 |---|---|---|
 | Android · Firebase App | APK debug đã build với package `vn.edu.eiu.officehours`. Firebase Console và `android/app/google-services.json` cùng dùng project `officehours-a5acd`. | Đặt file `google-services.json` của project vào `android/app/` trên mỗi máy build. |
-| Backend · Firebase Admin | Backend local đã bật Firebase bằng biến môi trường và cấp được custom token. Có publisher Firestore/FCM và RTDB. | Kiểm tra publisher với một booking thử và kiểm tra cấu hình riêng nếu triển khai VM. |
-| Firebase Authentication | Backend cấp custom token. Đã xác nhận đăng nhập, khôi phục phiên và đăng xuất Firebase trên Android thật. | Dùng phiên Firebase đã xác thực để nối Firestore và Realtime Database. |
-| Realtime Database | JSON Android có URL instance ở Singapore và URL khớp cấu hình backend local. Phần rules booking hiển thị trên Console khớp repo. App vẫn dùng transport giả. | Đối chiếu thêm phần `presence` trên Console và thay transport giả bằng SDK Database. |
-| Cloud Firestore | Database `(default)` và rules khớp repo backend trên Console. Mobile vẫn lấy dữ liệu qua REST. | Nối listener booking, thông báo, waitlist và các luồng slot cần làm mới. |
-| Firebase Cloud Messaging | FCM API (V1) đã bật. Backend gửi thông báo theo topic `user-<uuid>`. Mobile chưa cài SDK Messaging. | Thêm đăng ký/hủy topic, quyền thông báo Android và xử lý thông báo khi chạy nền hoặc mở app từ thông báo. |
+| Backend · Firebase Admin | Health trả `UP`, Redis trả `PONG`. REST login, hồ sơ, booking, timeline, thông báo và lịch sử chat đều trả `200` với dữ liệu demo. | Kiểm tra cấu hình riêng nếu triển khai VM. |
+| Firebase Authentication | Ba tài khoản demo đổi custom token thành ID token với đúng UID, vai trò và project. Trên Android đã xác nhận đăng nhập, khôi phục phiên khi mở lại app và xóa phiên Firebase khi đăng xuất. | Dùng `firebaseUserId` đã xác thực để bắt đầu nghe Firestore và Realtime Database. |
+| Realtime Database | Backend ghi `/activeBookings/{id}` khớp PostgreSQL, gồm hai UID và khung giờ. Rules cloud khớp repo. Người trong booking đọc được dữ liệu còn người ngoài và truy cập ẩn danh bị chặn. 34 test rules emulator đạt. | Thay transport giả trên app bằng SDK Database, rồi nghiệm thu chia sẻ GPS hai máy và dọn node khi ngắt kết nối. |
+| Cloud Firestore | Rules database `(default)` khớp repo backend. Booking demo, thông báo và bản ghi slot đã có trên cloud. Tài khoản tham gia đọc được dữ liệu được cấp quyền. Client bị chặn ghi và tài khoản ngoài booking bị chặn đọc. | Nối listener trên mobile để cập nhật booking, thông báo, waitlist và các luồng slot. |
+| Firebase Cloud Messaging | FCM v1 trả `200` ở chế độ `validate_only`, xác nhận quyền gửi và payload. | Tích hợp SDK Messaging trên Android, rồi kiểm tra thiết bị nhận push thật khi app ở nền và mở đúng màn hình khi chạm. |
 | Firebase AI Logic | Android có SDK AI và App Check. `getGeminiModel()` dùng Gemini Developer API. | Xác nhận provider trên Console, đăng ký debug token và thử prompt từ Android. Nối nút tóm tắt biên bản (MO-28). |
 | Firebase Performance Monitoring | MO-29 có trong kế hoạch. Android chưa có SDK/plugin Performance và chưa có các trace theo kế hoạch. | Thêm SDK/plugin khi làm MO-29, đo `location_to_render` và `presence_publish`, kiểm tra có dữ liệu trên Console. |
 
@@ -56,7 +56,7 @@ mvn spring-boot:run
 - Với VM pilot, đặt `FIREBASE_CREDENTIALS_HOST_PATH` trong `.env.production` thành đường dẫn tuyệt đối ngoài repo. Compose mount chỉ đọc vào container. Dùng `sh scripts/deploy.sh --firebase` mỗi lần triển khai Firebase. `docker-compose.prod.yml` cơ sở đặt `FIREBASE_ENABLED=false`. File `docker-compose.firebase.yml` bật Firebase khi được dùng cùng stack. [Runbook triển khai](../../office-hours-backend/OfficeHours/docs/DEPLOY.md#optional-firebase)
 - `OfficeHours/.env` đang được Git theo dõi và chứa các trường mật khẩu, JWT và admin dùng ở local. Giữ cấu hình triển khai ở môi trường riêng. Nếu nhóm từng dùng các giá trị đã commit ở môi trường chia sẻ, hãy đổi chúng trên môi trường đó. [Runbook cấu hình production](../../office-hours-backend/OfficeHours/docs/DEPLOY.md#configuration)
 
-## 3. Phần mobile còn phải nối
+## 3. Tích hợp Firebase trên mobile
 
 - **MO-12 · Auth.** Android dùng `@react-native-firebase/auth` cùng phiên bản với `app` và Kotlin `2.4.20`. Sau đăng nhập hoặc khôi phục phiên REST, app lấy custom token, đổi sang phiên Firebase và kiểm tra UID. Khi đăng xuất hoặc hết phiên REST, app dọn phiên Firebase. REST tiếp tục hoạt động nếu Firebase đang tắt. [SessionProvider.tsx](../src/features/auth/session/SessionProvider.tsx) · [Gradle Android](../android/build.gradle)
 - **MO-14 / MO-15 / MO-23 · Realtime Database.** Cài `@react-native-firebase/database` cùng phiên bản với `app`, dùng URL RTDB thực, thay stub bằng listener và publisher thật. Backend tạo `/activeBookings/{bookingId}` khi booking xác nhận. Mobile chia sẻ ở `/bookingLive/{bookingId}/{uid}` và giảng viên cập nhật `/presence/{uid}`. Rules hiện dùng `startAtMs` và `endAtMs`. Backend có phát cả hai trường dù tài liệu API web §8.1 hiện chỉ liệt kê cặp ISO `startAt` và `endAt`. [Transport mobile](../src/realtime/location/transport.ts) · [ActiveBookingProjection.java](../../office-hours-backend/OfficeHours/src/main/java/eiu/officehours/realtime/service/ActiveBookingProjection.java) · [Hợp đồng realtime web](../../office-hours/docs/capstone-api-endpoints.md#81-realtime-for-the-mobile-app-firebase)
@@ -83,8 +83,11 @@ Nếu đặt reverse proxy trước backend, kiểm tra kết nối WebSocket/ST
 
 - [x] Backend local trả `UP` ở `/api/v1/actuator/health`. Redis local trả `PONG`. SMTP cần kiểm tra riêng nếu demo gửi email.
 - [x] Đăng nhập REST, cấp custom token và xác thực trên app Android thành công. Đã kiểm tra mở lại app và đăng xuất. Nếu cấu hình ở môi trường khác, `503 REALTIME_DISABLED` là Firebase đang tắt trên backend, còn `502 REALTIME_UPSTREAM_FAILED` là backend gọi Firebase thất bại.
-- [ ] Tạo và xác nhận một booking thử qua REST trên môi trường dev. Xem bản sao trong Firestore và `/activeBookings/{id}` trong RTDB. Trên hai máy đăng nhập đúng hai tài khoản, thử chia sẻ vị trí trong khung giờ hẹn và kiểm tra người còn lại nhận cập nhật.
-- [ ] Tạo thông báo từ booking thử. Xác nhận Firestore cập nhật và thiết bị nhận push. Thử thêm một prompt Gemini ngắn trên Android để xác nhận riêng App Check và AI Logic.
+- [x] Tạo và xác nhận booking demo trên app. Đối chiếu bản sao Firestore, thông báo xác nhận và `/activeBookings/{id}` với dữ liệu PostgreSQL. Kiểm tra quyền đọc trên cloud và chạy lại 34 test rules RTDB trên emulator.
+- [x] Kiểm tra FCM v1 bằng `validate_only`. Bài kiểm tra này không phát thông báo tới thiết bị.
+- [ ] Hai thiết bị chia sẻ vị trí trong giờ hẹn và dọn dữ liệu khi ngắt kết nối.
+- [ ] Android tự cập nhật khi booking đổi qua listener Firestore và nhận push khi chạy nền.
+- [ ] Thử một prompt Gemini trên Android để kiểm tra riêng App Check và AI Logic.
 - [ ] Khi làm MO-29, xác nhận các trace xuất hiện trong Firebase Performance Monitoring.
 
-Nếu thực hiện theo thứ tự, bắt đầu bằng **chốt project Firebase → tạo hoặc xác nhận hai database và rules → bật Firebase Admin trên backend → nối Firebase Auth trên mobile → kiểm tra RTDB, Firestore và FCM**. Gemini có thể được thử ngay sau khi xong Gemini Developer API và App Check debug.
+Trình tự cho môi trường mới là chốt project, kiểm tra hai database và rules, bật Firebase Admin trên backend, rồi chạy app Android để kiểm tra Firebase Auth. Với project dev hiện tại, các bước còn lại là nghiệm thu listener Firestore, GPS live và nhận push trên thiết bị. Có thể kiểm tra Gemini riêng sau khi thiết lập Gemini Developer API và App Check debug.
