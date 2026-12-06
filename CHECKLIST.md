@@ -28,7 +28,7 @@ Tick task cùng commit với code. Mã `BE-xx` là task trong [checklist backend
 
 ## M3 — Realtime
 
-- [ ] MO-12 Đăng nhập Firebase bằng custom token từ `POST /realtime/firebase-token` (Must, chờ MO-02, MO-04)
+- [x] MO-12 Đăng nhập Firebase bằng custom token từ `POST /realtime/firebase-token`, khôi phục phiên và đăng xuất trên Android (Must)
 - [x] MO-13 Security rules và test trên emulator: không ghi được vị trí người khác (Must, chờ MO-12)
 - [ ] MO-14 Hai máy thấy nhau qua `/bookingLive`, giới hạn tần suất, `onDisconnect` (Must, chờ MO-09, MO-10, MO-13)
 - [ ] MO-15 Trạng thái giảng viên: Trong phòng, Trong trường, Vắng mặt (Must, chờ MO-14)

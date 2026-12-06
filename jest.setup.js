@@ -42,6 +42,11 @@ jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(),
   deleteItemAsync: jest.fn(),
 }));
+jest.mock('@react-native-firebase/auth', () => ({
+  getAuth: jest.fn(() => ({ currentUser: null })),
+  signInWithCustomToken: jest.fn(),
+  signOut: jest.fn(),
+}));
 jest.mock('expo-linear-gradient', () => {
   const React = require('react');
   const { View } = require('react-native');

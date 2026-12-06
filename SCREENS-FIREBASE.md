@@ -17,7 +17,8 @@ Ký hiệu vai trò: **SV** sinh viên, **GV** giảng viên, **AD** admin. Đư
 
 - [ ] **1. Đăng nhập** `LoginScreen` · tất cả · MO-04
   - [ ] `POST /auth/login`, lưu `accessToken` và `refreshToken` bằng `expo-secure-store`
-  - [ ] Sau đăng nhập: `GET /users/me`, `POST /realtime/firebase-token`, `signInWithCustomToken`, subscribe FCM topic `user-<uuid>`
+  - [x] Android gọi `GET /users/me`, `POST /realtime/firebase-token` và `signInWithCustomToken` khi đăng nhập hoặc khôi phục phiên
+  - [ ] Đăng ký FCM topic `user-<uuid>` sau khi đăng nhập
   - [ ] Xử lý `429 AUTH_RATE_LIMITED`, hiện thời gian chờ theo header `Retry-After`
 - [ ] **2. Đăng ký** `RegisterScreen` · SV, GV · MO-04
   - [ ] `POST /auth/register` (chỉ chọn `STUDENT` hoặc `LECTURER`), xong thì quay về đăng nhập
@@ -42,7 +43,8 @@ Ký hiệu vai trò: **SV** sinh viên, **GV** giảng viên, **AD** admin. Đư
   - [ ] Ngôn ngữ `en`/`vi`, gửi qua header `Accept-Language`
   - [ ] Công tắc chia sẻ vị trí, nút xóa dữ liệu vị trí
   - [ ] ➕ Đổi mật khẩu `POST /users/me/change-password`
-  - [ ] Đăng xuất: `POST /auth/logout`, hủy subscribe FCM, `signOut` Firebase, xóa token
+  - [x] Android gọi `POST /auth/logout`, xóa token và đăng xuất Firebase
+  - [ ] Hủy đăng ký FCM khi đăng xuất
 - [ ] **8. Thông báo** `NotificationsScreen` · tất cả · MO-20
   - [ ] Danh sách từ Firestore `users/{uid}/notifications` (realtime) hoặc `GET /notifications?unreadOnly=`
   - [ ] `POST /notifications/{id}/read`, `POST /notifications/read-all`
@@ -221,16 +223,8 @@ npm i @react-native-firebase/app @react-native-firebase/auth \
 - [ ] `android/app/build.gradle`: apply `com.google.gms.google-services` và `com.google.firebase.firebase-perf`.
 - [ ] Build lại bằng `npm run android` (không dùng lại bản build cũ).
 
-- [ ] Đăng nhập:
-
-```ts
-const { firebaseToken } = await api.post('/realtime/firebase-token');
-await auth().signInWithCustomToken(firebaseToken);
-// auth().currentUser.uid === UUID của user trên backend
-// role nằm trong token claims: (await auth().currentUser.getIdTokenResult()).claims.role
-```
-
-- [ ] Token Firebase tự làm mới; nếu backend tắt Firebase (`503`) thì app vẫn chạy được phần REST.
+- [x] Android dùng `getFirebaseToken()` và `signInWithCustomToken(getAuth(), firebaseToken)`. Phiên app chỉ báo Firebase sẵn sàng khi UID trùng UUID trên backend. [Vòng đời phiên](src/features/auth/session/SessionProvider.tsx)
+- [x] Firebase SDK tự làm mới token. Nếu backend tắt Firebase (`503`), app vẫn chạy phần REST.
 - [ ] FCM:
   - [ ] Android 13 trở lên: xin quyền `POST_NOTIFICATIONS`
   - [ ] Sau đăng nhập `messaging().subscribeToTopic('user-' + uid)`, khi đăng xuất `unsubscribeFromTopic`

@@ -13,6 +13,7 @@ import { onSessionExpired } from '../../../api/client';
 import { loadTokens } from '../../../api/tokenStore';
 import type { UserProfile, UserRole } from '../../../api/types';
 import { me } from '../../../api/users';
+import { syncFirebaseSession } from '../../../firebase/session';
 
 export type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -20,6 +21,8 @@ export type Session = {
   status: SessionStatus;
   user: UserProfile | null;
   role: UserRole | null;
+  /** Firebase UID after this OfficeHours session has been authenticated. */
+  firebaseUserId: string | null;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   /** Re-read /users/me (e.g. after updateMe). */
@@ -28,8 +31,6 @@ export type Session = {
 
 const SessionContext = createContext<Session | null>(null);
 
-// TODO(firebase): after sign-in/restore, exchange for a Firebase custom token and
-// call signInWithCustomToken; sign out of Firebase in signOut. Not implemented yet.
 // TODO(fcm): after sign-in/restore, request notification permission and subscribe to
 // the user's FCM topics; unsubscribe in signOut. Not implemented yet.
 
@@ -37,6 +38,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<SessionStatus>('loading');
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [firebaseUserId, setFirebaseUserId] = useState<string | null>(null);
   const mounted = useRef(true);
 
   const clearLocal = useCallback(() => {
@@ -44,6 +46,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setUser(null);
+    setFirebaseUserId(null);
     setStatus('signedOut');
     queryClient.clear();
   }, [queryClient]);
@@ -77,6 +80,22 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   // Refresh failed somewhere in the app.
   useEffect(() => onSessionExpired(clearLocal), [clearLocal]);
 
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (status === 'loading') {
+      return;
+    }
+    let active = true;
+    syncFirebaseSession(userId).then(uid => {
+      if (active) {
+        setFirebaseUserId(uid);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [status, userId]);
+
   const signIn = useCallback(
     async (email: string, password: string) => {
       await login(email, password); // stores tokens; ApiError/NetworkError propagate to the form
@@ -89,12 +108,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    setFirebaseUserId(null);
+    const firebaseSignOut = syncFirebaseSession(null);
     try {
       await logout(); // clears tokens even if the request fails
     } catch {
       // ignore: signing out locally is what matters
     }
     clearLocal();
+    await firebaseSignOut;
   }, [clearLocal]);
 
   const reloadUser = useCallback(async () => {
@@ -106,11 +128,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       status,
       user,
       role: user?.role ?? null,
+      firebaseUserId:
+        status === 'signedIn' && firebaseUserId === userId
+          ? firebaseUserId
+          : null,
       signIn,
       signOut,
       reloadUser,
     }),
-    [status, user, signIn, signOut, reloadUser],
+    [status, user, userId, firebaseUserId, signIn, signOut, reloadUser],
   );
 
   return (
