@@ -1,0 +1,42 @@
+FirebasePerformance | Android debug ARM64 | RMX3563 | Android 14
+Wi-Fi for Firebase, backend and Metro via USB ADB reverse.
+Native SDK Logcat trace durations. UTC+7. Cloud aggregation unverified.
+
+12-07 12:59:13.985  booking_projection_refresh   77.089 ms
+12-07 12:59:16.488  booking_projection_refresh   73.502 ms
+12-07 12:59:30.633  location_to_render            4.201 ms
+12-07 13:00:27.301  booking_list_fetch           436.638 ms
+12-07 13:00:27.303  booking_list_fetch           428.798 ms
+12-07 13:00:27.305  booking_list_fetch           437.149 ms
+12-07 13:00:28.940  booking_list_fetch           28.192 ms
+12-07 13:00:28.944  booking_list_fetch           30.991 ms
+12-07 13:00:28.946  booking_list_fetch           31.436 ms
+12-07 13:01:29.007  booking_list_fetch           51.335 ms
+12-07 13:01:29.020  booking_list_fetch           41.503 ms
+12-07 13:01:29.024  booking_list_fetch           57.462 ms
+12-07 13:02:29.094  booking_list_fetch           64.92 ms
+12-07 13:02:29.095  booking_list_fetch           49.753 ms
+12-07 13:02:29.097  booking_list_fetch           47.264 ms
+12-07 13:02:32.420  location_to_render           0.801 ms
+12-07 13:02:42.384  location_to_render           0.961 ms
+12-07 13:02:52.211  booking_list_fetch           155.306 ms
+12-07 13:03:03.924  booking_list_fetch           92.584 ms
+12-07 13:03:03.925  booking_list_fetch           90.519 ms
+12-07 13:03:03.926  booking_list_fetch           93.358 ms
+12-07 13:03:03.929  booking_list_fetch           92.14 ms
+12-07 13:03:03.929  booking_projection_refresh   102.353 ms
+12-07 13:03:04.733  booking_list_fetch           59.24 ms
+12-07 13:03:04.734  booking_list_fetch           59.311 ms
+12-07 13:03:04.737  booking_list_fetch           61.255 ms
+12-07 13:03:04.738  booking_list_fetch           61.365 ms
+12-07 13:03:04.740  booking_projection_refresh   65.869 ms
+12-07 13:03:05.914  booking_list_fetch           69.337 ms
+12-07 13:03:05.915  booking_list_fetch           69.252 ms
+12-07 13:03:05.916  booking_list_fetch           69.384 ms
+12-07 13:03:05.919  booking_list_fetch           69.369 ms
+12-07 13:03:05.921  booking_projection_refresh   73.364 ms
+12-07 13:03:07.299  booking_list_fetch           64.035 ms
+12-07 13:03:07.300  booking_list_fetch           61.635 ms
+12-07 13:03:07.302  booking_list_fetch           64.2 ms
+12-07 13:03:07.304  booking_list_fetch           67.504 ms
+12-07 13:03:07.305  booking_projection_refresh   72.724 ms

@@ -1,0 +1,35 @@
+> **`[INSERT DIAGRAM 1: System & Hybrid Architecture Flowchart]`**
+> - **What to include:** Show `OfficeHours Mobile` and `OfficeHours Web` communicating with `Spring Boot` via `REST (JWT)` and `STOMP/WebSocket`; `Spring Boot` writing synchronously to `PostgreSQL` (ACID) and `Redis` (Cache/Rate Limit), and projecting asynchronously (dashed lines) to `Cloud Firestore`, `Firebase RTDB`, and `FCM`; and `OfficeHours Mobile` connecting locally to `Kotlin Expo Module (PDFBox)` and `Device Sensors (GPS/Barometer)`.
+> - **Suggested Caption:** *Figure 1: Three-repository hybrid system architecture illustrating synchronous transactional paths (PostgreSQL/Redis) and asynchronous real-time projections (Firebase).*
+
+> **`[INSERT DIAGRAM 2: Role-Based Navigation Tree]`**
+> - **What to include:** Block diagram showing `App Init -> Auth Stack (0-4) -> Role Switch -> Student / Lecturer / Admin Tabs` and nested detail stacks. *(For captured Android dashboard and booking screens, see Section 4.1, Figures 9–32.)*
+> - **Suggested Caption:** *Figure 2: Role-based navigation architecture across 28 registered routes.*
+
+> **`[INSERT DIAGRAM 3: Core Entity-Relationship Diagram (ERD)]`**
+> - **What to include:** Exported ERD showing relationships among `USERS`, `LECTURER_PROFILES`, `CAMPUS_ROOMS`, `SEMESTERS`, `AVAILABILITY_RULES`, `AVAILABILITY_EXCEPTIONS`, `SCHEDULE_ENTRIES`, `SLOTS`, `BOOKINGS`, `BOOKING_EVENTS`, `MEETING_RECORDS`, `CHAT_MESSAGES`, `WAITLIST_ENTRIES`, and `NOTIFICATIONS`.
+> - **Suggested Caption:** *Figure 3: Simplified Entity-Relationship Diagram of the PostgreSQL system of record.*
+
+> **`[INSERT DIAGRAM 4: Booking Lifecycle State Machine]`**
+> - **What to include:** State diagram transitioning from `[*]` → `PENDING` → `CONFIRMED` / `DECLINED` / `CANCELLED`, and `CONFIRMED` → `COMPLETED` / `NO_SHOW` / `CANCELLED`, annotating who triggers each transition and the 24-hour notice / GiST conflict rules.
+> - **Suggested Caption:** *Figure 4: Consultation booking finite state machine and database-enforced state transitions.*
+
+> **`[INSERT DIAGRAM 5: Login and Single-Flight JWT Refresh Sequence Diagram]`**
+> - **What to include:** Sequence diagram illustrating User → Mobile → SecureStore → Spring Boot: initial login, `GET /users/me`, concurrent requests hitting `401 INVALID_TOKEN`, single-flight `POST /auth/refresh`, token rotation storage, and single retry.
+> - **Suggested Caption:** *Figure 5: Secure authentication lifecycle and single-flight JWT refresh sequence preventing concurrent token-rotation races.*
+
+> **`[INSERT DIAGRAM 5: Login and Single-Flight JWT Refresh Sequence Diagram]`**
+> - **What to include:** Sequence diagram illustrating User → Mobile → SecureStore → Spring Boot: initial login, `GET /users/me`, concurrent requests hitting `401 INVALID_TOKEN`, single-flight `POST /auth/refresh`, token rotation storage, and single retry.
+> - **Suggested Caption:** *Figure 5: Secure authentication lifecycle and single-flight JWT refresh sequence preventing concurrent token-rotation races.*
+
+> **`[INSERT DIAGRAM 6: STOMP Chat Reconnection Sequence Diagram]`**
+> - **What to include:** Sequence diagram of `SEND (clientMessageId)` → PostgreSQL save → broadcast `MESSAGE` → `READ` receipt → disconnect/reconnect → `GET messages?after=lastId` merge. *(For the live Android chat UI capture, see Section 4.1, Figure 27.)*
+> - **Suggested Caption:** *Figure 6: Idempotent STOMP-over-WebSocket chat protocol with REST cursor backfill.*
+
+> **`[INSERT DIAGRAM 7: Campus Spatial Sensor-Fusion Pipeline]`**
+> - **What to include:** Dataflow diagram (`GPS + Barometer -> Outlier Filter -> Local (x,z) + EMA -> 2-Step Block Hysteresis -> Throttled Publisher / 3D Three.js Scene`). *(For live Android 3D map and floor directory screenshots, see Section 4.1, Figures 18–19.)*
+> - **Suggested Caption:** *Figure 7: Campus sensor-fusion pipeline for GPS filtering, coordinate projection, and barometric floor estimation.*
+
+> **`[INSERT DIAGRAM 8: AAO PDF Timetable Extraction Flowchart]`**
+> - **What to include:** Flowchart (`Select PDFs -> Kotlin PDFBox (x,y) -> Day-Column & Room-Anchor Parser -> User Review Table -> Batch REST -> Conflict Source`, with `422 rowIndex` error loop back to User Review). *(For live Android schedule and PDF import entry screens, see Section 4.1, Figures 21–22.)*
+> - **Suggested Caption:** *Figure 8: On-device Apache PDFBox timetable extraction pipeline and human-verified batch import workflow.*

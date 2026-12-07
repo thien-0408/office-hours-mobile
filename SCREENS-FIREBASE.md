@@ -83,7 +83,7 @@ Ký hiệu vai trò: **SV** sinh viên, **GV** giảng viên, **AD** admin. Đư
   - [ ] `GET /users/me/schedule-entries`, thêm `POST /users/me/schedule-entries`, xóa `DELETE /schedule-entries/{id}`
   - [ ] Lịch sử import `GET /users/me/schedule-imports`
 - [ ] **18. Quét thời khóa biểu (AI)** `ScheduleScanScreen` · SV, GV · MO-27
-  - [ ] Chụp ảnh, ML Kit đọc chữ, chuyển thành `ParsedTimetableRow[]`
+  - [ ] Chọn ảnh và nhận dạng bằng Gemini, chuyển kết quả thành các dòng lịch để soát trên Android
   - [ ] Màn soát lại cho sửa từng dòng trước khi gửi
   - [ ] `POST /users/me/schedule-entries/batch` (`REPLACE`/`MERGE`, tối đa 2.000 dòng); `422` thì chỉ ra dòng lỗi theo `rowIndex`
 
@@ -122,7 +122,7 @@ Ký hiệu vai trò: **SV** sinh viên, **GV** giảng viên, **AD** admin. Đư
   - [ ] Tab tùy chọn: hàng đợi waitlist `GET /lecturers/me/slot-waitlist`
 - [ ] **25. Biên bản họp và tóm tắt AI** `MeetingRecordScreen` · GV · MO-28
   - [ ] `PATCH /bookings/{id}/meeting-record { attended, notes }`
-  - [ ] Nút tóm tắt bằng `@react-native-firebase/ai`, cho sửa trước khi lưu
+  - [ ] Kiểm chứng trên Android luồng tóm tắt bằng `@react-native-firebase/ai`, sửa bản nháp và áp dụng trước khi lưu
 
 ### Admin
 
@@ -237,8 +237,10 @@ npm i @react-native-firebase/app @react-native-firebase/auth \
 #### Kiểm tra Firebase AI Logic trên Android
 
 1. Mở AI Logic trong Firebase Console của project ghi trong `android/app/google-services.json` và hoàn tất thiết lập Gemini Developer API.
-2. Trên Android debug, gọi `getGeminiModel().generateContent('Trả lời đúng một từ: OK')` từ app đang chạy. Lấy token trong Logcat bằng `adb logcat -s DebugAppCheckProvider`, đăng ký token cho app Android trong **App Check → Apps → Manage debug tokens**, rồi thử lại. `getGeminiModel` nằm ở `src/firebase/ai.ts`.
-3. Khi phát hành Android, đăng ký Play Integrity và SHA-256 của chứng chỉ ký bản phát hành trên Firebase Console.
+2. Trên Android debug, mở một biên bản với ghi chú demo hoặc chọn ảnh thời khóa biểu demo để gọi Gemini. Nếu cần đăng ký máy debug, lấy token trong Logcat bằng `adb logcat -s DebugAppCheckProvider`, thêm vào **App Check → Apps → Manage debug tokens**, rồi thử lại.
+3. Trong **Biên bản**, tạo tóm tắt từ ghi chú, sửa bản nháp và chọn **Dùng bản tóm tắt**. Kiểm tra ghi chú cập nhật rồi mới bấm lưu.
+4. Trong **Lịch của tôi → Nhập thời khóa biểu → Nhận dạng từ ảnh**, chọn ảnh JPG, PNG hoặc WebP. Kiểm tra thứ, ngày, giờ và phòng trong màn soát lại trước khi lưu. Thử thêm một ảnh không có thời khóa biểu để kiểm tra thông báo lỗi.
+5. Khi phát hành Android, đăng ký Play Integrity và SHA-256 của chứng chỉ ký bản phát hành trên Firebase Console.
 
 ### 2.7 Realtime Database rules và emulator (MO-13)
 

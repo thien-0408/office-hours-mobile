@@ -6,11 +6,13 @@
 
 **Bản đối chiếu:** 06/12/2026. Mobile trên nhánh `feat/mobile-foundation` tại `c87b027`, backend local trên `feature/realtime-hybrid` tại `e07a53c`. Thiết bị kiểm thử là Android RMX3563.
 
+**Cập nhật triển khai 07/12/2026.** Mobile đã có hai luồng Gemini, listener Firestore, bộ lọc thông báo có cursor, transport vị trí RTDB, xử lý nhận FCM, bốn trace Performance và luồng bản đồ từ booking đến phòng. Các ghi nhận chi tiết bên dưới mô tả mốc đối chiếu ngày 06/12. Dùng [bàn giao kiểm thử](CSW434-TEST-HANDOFF.md) cho trạng thái mã hiện tại và ca Android đang chờ.
+
 Tài liệu dùng để viết báo cáo kỹ thuật, chuẩn bị hình minh họa và bảo vệ đồ án. Khi nộp, cập nhật tên thành viên, giảng viên, phiên bản bàn giao và số liệu đo của nhóm. Kết quả kiểm chứng gồm lượt chạy trên Android, kiểm tra API với backend local và kiểm tra project Firebase dev. [Bộ 24 ảnh và chú thích](../report-screenshots/README.md) · [Kết quả kiểm tra backend và Firebase](BACKEND-FIREBASE-SETUP.md)
 
 ## 1. Tóm tắt có thể dùng trong báo cáo
 
-OfficeHours Mobile là ứng dụng React Native hỗ trợ sinh viên EIU tìm giảng viên, chọn khung giờ tư vấn và theo dõi lịch hẹn. Giảng viên thiết lập khung giờ tiếp sinh viên, xử lý yêu cầu và ghi nhận kết quả buổi gặp. Ứng dụng dùng Spring Boot chung với web, gọi REST cho nghiệp vụ và dùng STOMP trên WebSocket để chat theo lịch hẹn. App đọc lớp văn bản trong PDF thời khóa biểu AAO trên Android, cho người dùng rà soát các dòng trích xuất rồi gửi dữ liệu có cấu trúc lên backend. Bản đồ khuôn viên kết hợp mô hình 3D, dữ liệu phòng và GPS, có tùy chọn ước lượng tầng bằng cảm biến áp suất. PostgreSQL lưu dữ liệu nghiệp vụ chính. Backend đã ghi bản sao booking và thông báo lên Firestore, đồng thời ghi metadata booking lên Realtime Database. Android đã xác thực Firebase bằng custom token. Listener Firestore, chia sẻ vị trí qua RTDB và nhận push FCM trên thiết bị vẫn cần tích hợp. Phần tóm tắt Gemini hiện có mã khởi tạo SDK.
+OfficeHours Mobile là ứng dụng React Native hỗ trợ sinh viên EIU tìm giảng viên, đặt lịch tư vấn và tìm phòng hẹn. Giảng viên thiết lập khung giờ tiếp sinh viên, xử lý yêu cầu và ghi nhận kết quả buổi gặp. Ứng dụng dùng Spring Boot chung với web, gọi REST cho nghiệp vụ và dùng STOMP trên WebSocket để chat theo lịch hẹn. PostgreSQL lưu dữ liệu nghiệp vụ chính. Firestore báo thay đổi booking và thông báo, còn Realtime Database giữ vị trí chia sẻ theo phiên hẹn. Bản đồ khuôn viên dẫn từ booking đến tòa, tầng và phòng, kết hợp GPS và ước lượng tầng bằng cảm biến áp suất. Gemini hỗ trợ tóm tắt ghi chú và trích xuất thời khóa biểu từ ảnh. Người dùng xem và có thể chỉnh sửa nội dung trước khi lưu. [Trạng thái nghiệm thu và kịch bản Android](CSW434-TEST-HANDOFF.md)
 
 **Từ khóa:** React Native, đặt lịch tư vấn, STOMP, WebSocket, React Query, PostgreSQL, Firebase, GPS, bản đồ 3D, trích xuất PDF.
 

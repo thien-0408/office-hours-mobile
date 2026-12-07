@@ -6,6 +6,7 @@ App React Native cho môn CSW434, dùng chung backend với web.
 |---|---|
 | [MOBILE-PLAN.md](MOBILE-PLAN.md) | Phase, task và kết quả tìm hiểu campus |
 | [CHECKLIST.md](CHECKLIST.md) | Tiến độ |
+| [Checklist bảo vệ](docs/CSW434-COMPLETION-CHECKLIST.md) · [Bàn giao kiểm thử](docs/CSW434-TEST-HANDOFF.md) | Lệnh chạy test, kịch bản Android và bằng chứng cần thu |
 | [CONVENTIONS.md](CONVENTIONS.md) | Quy ước code |
 | [SCREENS-FIREBASE.md](SCREENS-FIREBASE.md) · [Backend và Firebase](docs/BACKEND-FIREBASE-SETUP.md) | Cấu hình môi trường dev, tích hợp Android và kết quả kiểm tra Firebase |
 | [Báo cáo mobile](docs/OFFICEHOURS-MOBILE-REPORT.md) · [Ảnh minh chứng](report-screenshots/README.md) | Tư liệu đồ án, ảnh chụp Android và chú thích theo tính năng |

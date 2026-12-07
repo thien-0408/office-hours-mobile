@@ -84,6 +84,9 @@
     }
     .slide-foot span:last-child { color: var(--accent); font-variant-numeric: tabular-nums; }
     .panel { border: 1px solid var(--line); border-radius: 22px; background: var(--panel); }
+    .references .reference-list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 44px; }
+    .references .panel { padding: 28px; }
+    .references a { color: var(--accent); }
     .screen { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
     .screen img {
       display: block;
@@ -382,9 +385,10 @@
       {"sceneId":"campus","notes":"Point out the selected building and the floor list. GPS accuracy and pressure-based floor estimation depend on conditions. The screenshots show map and room navigation."},
       {"sceneId":"pdf","notes":"Explain why timetable import helps catch overlapping bookings. The app parses the PDF text layer and asks the user to review the fields. These images show the entry point and a timetable using demo data."},
       {"sceneId":"firebase","notes":"Keep cloud evidence separate from Android behavior. Firebase Auth was tested on the device. Firestore and RTDB permissions were checked against the cloud project. FCM accepted the v1 validation request without delivering a push."},
-      {"sceneId":"testing","notes":"Distinguish Jest and emulator results from Android checks. Present 520 automated app checks and 34 RTDB rules tests. Hold off on performance claims until release measurements are available."},
-      {"sceneId":"demo","notes":"Use demo accounts. If the network fails, walk through the captured sequence. Do not claim live peer GPS, push delivery, or a working Gemini summary in this version."},
-      {"sceneId":"conclusion","notes":"Summarize the demonstrated consultation workflow and close with the remaining integrations. Invite questions about conflict handling, device testing or the hybrid architecture."}
+      {"sceneId":"testing","notes":"Distinguish Jest and emulator results from the earlier Android checks. Use the test handoff for current results and for the Android acceptance procedure."},
+      {"sceneId":"demo","notes":"Use demo accounts. If the network fails, walk through the captured sequence. Use Android acceptance results before presenting live GPS, push delivery or Gemini outputs as verified."},
+      {"sceneId":"conclusion","notes":"Summarize the demonstrated consultation workflow and the Android acceptance work. Invite questions about conflict handling, device testing or the hybrid architecture."},
+      {"sceneId":"references","notes":"Point out the project report, requirements, libraries, and campus data sources."}
     ]
   }
   </script>
@@ -403,7 +407,7 @@
         <figure class="screen cover-phone">
           <img data-asset="student" alt="OfficeHours student dashboard running on Android">
         </figure>
-        <footer class="slide-foot"><span>Advanced Mobile Programming · Capstone project</span><span>01 / 12</span></footer>
+        <footer class="slide-foot"><span>Advanced Mobile Programming · Capstone project</span><span>01 / 13</span></footer>
       </section>
 
       <section class="slide problem" id="problem" data-composition-id="problem" data-start="1" data-duration="1" data-label="The coordination problem" data-width="1600" data-height="900" aria-labelledby="title-problem">
@@ -416,7 +420,7 @@
           <div class="panel"><h3>Know where to go</h3><p>Open the meeting link or find the building and room on campus.</p></div>
         </div>
         <p class="promise">OfficeHours keeps those decisions in one booking.</p>
-        <footer class="slide-foot"><span>OfficeHours Mobile</span><span>02 / 12</span></footer>
+        <footer class="slide-foot"><span>OfficeHours Mobile</span><span>02 / 13</span></footer>
       </section>
 
       <section class="slide" id="roles" data-composition-id="roles" data-start="2" data-duration="1" data-label="Three user roles" data-width="1600" data-height="900" aria-labelledby="title-roles">
@@ -427,7 +431,7 @@
           <article class="panel role"><figure class="screen"><img data-asset="lecturer" alt="Lecturer home with a pending booking count"></figure><h3>Lecturer</h3><p class="muted">Manage availability, review requests, and see upcoming meetings.</p></article>
           <article class="panel role"><figure class="screen"><img data-asset="admin" alt="Administrator search showing only seeded demo users"></figure><h3>Administrator</h3><p class="muted">Search accounts and manage roles and departments.</p></article>
         </div>
-        <footer class="slide-foot"><span>Android screenshots · Demo accounts</span><span>03 / 12</span></footer>
+        <footer class="slide-foot"><span>Android screenshots · Demo accounts</span><span>03 / 13</span></footer>
       </section>
 
       <section class="slide" id="architecture" data-composition-id="architecture" data-start="3" data-duration="1" data-label="System architecture" data-width="1600" data-height="900" aria-labelledby="title-architecture">
@@ -448,7 +452,7 @@
           </div>
         </div>
         <p class="arch-caption">Booking and notification copies are written to Firestore after commit. Realtime Database holds active-booking metadata.</p>
-        <footer class="slide-foot"><span>Shared backend · PostgreSQL is authoritative</span><span>04 / 12</span></footer>
+        <footer class="slide-foot"><span>Shared backend · PostgreSQL is authoritative</span><span>04 / 13</span></footer>
       </section>
 
       <section class="slide" id="booking" data-composition-id="booking" data-start="4" data-duration="1" data-label="Booking lifecycle" data-width="1600" data-height="900" aria-labelledby="title-booking">
@@ -459,7 +463,7 @@
           <figure class="screen"><img data-asset="review" alt="Lecturer queue showing the same pending booking"><figcaption><strong>Review</strong>The lecturer approves the pending request.</figcaption></figure>
           <figure class="screen"><img data-asset="confirmed" alt="Confirmed booking detail showing its timeline"><figcaption><strong>Confirm</strong>The timeline records the decision.</figcaption></figure>
         </div>
-        <footer class="slide-foot"><span>One demo booking · Android screenshots</span><span>05 / 12</span></footer>
+        <footer class="slide-foot"><span>One demo booking · Android screenshots</span><span>05 / 13</span></footer>
       </section>
 
       <section class="slide chat-slide" id="chat" data-composition-id="chat" data-start="5" data-duration="1" data-label="Booking chat" data-width="1600" data-height="900" aria-labelledby="title-chat">
@@ -478,7 +482,7 @@
             <figure class="screen"><img data-asset="chat" alt="A demonstration message in the booking chat"><figcaption>Booking chat</figcaption></figure>
           </div>
         </div>
-        <footer class="slide-foot"><span>Chat runs through Spring Boot</span><span>06 / 12</span></footer>
+        <footer class="slide-foot"><span>Chat runs through Spring Boot</span><span>06 / 13</span></footer>
       </section>
 
       <section class="slide" id="campus" data-composition-id="campus" data-start="6" data-duration="1" data-label="Campus map and rooms" data-width="1600" data-height="900" aria-labelledby="title-campus">
@@ -498,7 +502,7 @@
             <figure class="screen"><img data-asset="room" alt="Block 11 room directory with the first floor selected"><figcaption>Floor and room list</figcaption></figure>
           </div>
         </div>
-        <footer class="slide-foot"><span>Map data attribution is shown in the app</span><span>07 / 12</span></footer>
+        <footer class="slide-foot"><span>Map data attribution is shown in the app</span><span>07 / 13</span></footer>
       </section>
 
       <section class="slide" id="pdf" data-composition-id="pdf" data-start="7" data-duration="1" data-label="Timetable import" data-width="1600" data-height="900" aria-labelledby="title-pdf">
@@ -518,7 +522,7 @@
             <figure class="screen"><img data-asset="schedule" alt="Student timetable showing a busy period in demo data"><figcaption>Timetable with demo data</figcaption></figure>
           </div>
         </div>
-        <footer class="slide-foot"><span>Expo native module · PDFBox</span><span>08 / 12</span></footer>
+        <footer class="slide-foot"><span>Expo native module · PDFBox</span><span>08 / 13</span></footer>
       </section>
 
       <section class="slide" id="firebase" data-composition-id="firebase" data-start="8" data-duration="1" data-label="Firebase verification" data-width="1600" data-height="900" aria-labelledby="title-firebase">
@@ -527,23 +531,23 @@
         <div class="cloud-grid">
           <div class="cloud-head" aria-hidden="true"><span>Service</span><span>Verified</span><span>Remaining</span></div>
           <article class="panel cloud-row"><h3>Firebase Auth</h3><p>Android signs in with a custom token, restores the session, and signs out.</p><p class="muted">Use the verified identity for the remaining Firebase features.</p></article>
-          <article class="panel cloud-row"><h3>Cloud Firestore</h3><p>The backend writes booking and notification copies. Permitted users can read them.</p><p class="muted">Add Android listeners for updates.</p></article>
-          <article class="panel cloud-row"><h3>Realtime Database</h3><p>The backend writes active-booking metadata. Rules block users outside the booking.</p><p class="muted">Connect GPS sharing and test it on two devices.</p></article>
-          <article class="panel cloud-row"><h3>Cloud Messaging</h3><p>FCM HTTP v1 accepts the payload in <code>validate_only</code> mode.</p><p class="muted">Receive and open a delivered push on Android.</p></article>
+          <article class="panel cloud-row"><h3>Cloud Firestore</h3><p>Emulator tests cover status updates, access rules, and unread pagination.</p><p class="muted">Verify live refresh and paging on Android.</p></article>
+          <article class="panel cloud-row"><h3>Realtime Database</h3><p>Rules and the mobile transport cover authorized booking location updates.</p><p class="muted">Verify two-device GPS and disconnect cleanup.</p></article>
+          <article class="panel cloud-row"><h3>Cloud Messaging</h3><p>FCM HTTP v1 accepted the validation request. Android can route notification taps.</p><p class="muted">Test a device-targeted push.</p></article>
         </div>
-        <footer class="slide-foot"><span>Firebase development project · Verified December 2026</span><span>09 / 12</span></footer>
+        <footer class="slide-foot"><span>Firebase development project · Verified December 2026</span><span>09 / 13</span></footer>
       </section>
 
       <section class="slide" id="testing" data-composition-id="testing" data-start="9" data-duration="1" data-label="Testing and reliability" data-width="1600" data-height="900" aria-labelledby="title-testing">
         <span class="kicker">Testing and reliability</span>
         <h2 id="title-testing">Coverage across app, rules, and device</h2>
         <div class="proof-grid">
-          <article class="panel proof"><strong>520</strong><h3>App tests passed</h3><p class="muted">42 Jest suites covering app logic, components, and integration boundaries.</p></article>
+          <article class="panel proof"><strong>529</strong><h3>App tests passed</h3><p class="muted">47 Jest suites covering app logic, components, and integration boundaries.</p></article>
           <article class="panel proof"><strong>34</strong><h3>RTDB rule tests passed</h3><p class="muted">Emulator coverage for identity, booking membership, time windows, and payloads.</p></article>
           <article class="panel proof device"><strong>Android</strong><h3>Physical-device check</h3><p class="muted">Debug build on RMX3563. Verified login, cold restart, session restore, and logout.</p></article>
         </div>
         <p class="proof-note">Cloud checks confirmed both cases: booking participants could read protected data, and outside accounts were denied.</p>
-        <footer class="slide-foot"><span>ESLint and TypeScript checks also passed</span><span>10 / 12</span></footer>
+        <footer class="slide-foot"><span>ESLint and TypeScript checks also passed</span><span>10 / 13</span></footer>
       </section>
 
       <section class="slide" id="demo" data-composition-id="demo" data-start="10" data-duration="1" data-label="Live demonstration" data-width="1600" data-height="900" aria-labelledby="title-demo">
@@ -555,11 +559,11 @@
             <li><span>02</span><div>Submit a request with a short topic.</div></li>
             <li><span>03</span><div>Switch to the lecturer account and approve it.</div></li>
             <li><span>04</span><div>Open the confirmed timeline and booking chat.</div></li>
-            <li><span>05</span><div>Show the campus map and a building’s floor directory.</div></li>
+            <li><span>05</span><div>Open the campus map from the booking and drill into the destination floor.</div></li>
           </ol>
           <figure class="screen"><img data-asset="confirmed" alt="Confirmed OfficeHours booking used in the demonstration"><figcaption>Confirmed demo booking</figcaption></figure>
         </div>
-        <footer class="slide-foot"><span>Use the Android demo accounts</span><span>11 / 12</span></footer>
+        <footer class="slide-foot"><span>Use the Android demo accounts</span><span>11 / 13</span></footer>
       </section>
 
       <section class="slide closing" id="conclusion" data-composition-id="conclusion" data-start="11" data-duration="1" data-label="Conclusion and questions" data-width="1600" data-height="900" aria-labelledby="title-conclusion">
@@ -567,16 +571,26 @@
         <h2 id="title-conclusion">A consultation workflow demonstrated on Android</h2>
         <div class="closing-grid">
           <article class="panel"><h3 class="accent">Demonstrated</h3><ul class="bullets"><li>Student requests, lecturer approvals, and booking timelines.</li><li>Booking chat, campus maps, and room directories.</li><li>Firebase Auth with session restore and logout.</li></ul></article>
-          <article class="panel"><h3 class="warm">Next milestones</h3><ul class="bullets"><li>Firestore listeners, two-device GPS, and real push delivery.</li><li>Meeting-note summaries and performance measurements in a release build.</li></ul></article>
+          <article class="panel"><h3 class="warm">Android acceptance</h3><ul class="bullets"><li>Live booking refresh, GPS sharing and device-targeted push.</li><li>Gemini meeting summaries and image import, plus Performance traces.</li></ul></article>
         </div>
         <p class="questions">Questions?</p>
-        <footer class="slide-foot"><span>OfficeHours Mobile · CSW434</span><span>12 / 12</span></footer>
+        <footer class="slide-foot"><span>OfficeHours Mobile · CSW434</span><span>12 / 13</span></footer>
+      </section>
+      <section class="slide references" id="references" data-composition-id="references" data-start="12" data-duration="1" data-label="References" data-width="1600" data-height="900" aria-labelledby="title-references">
+        <h2 id="title-references">References</h2>
+        <div class="reference-list">
+          <article class="panel"><h3>Project</h3><p>EIU CSW434 Project Requirements, <a href="OFFICEHOURS-MOBILE-REPORT.md">OfficeHours Mobile technical report</a> and <a href="CSW434-TEST-HANDOFF.md">test handoff</a>.</p></article>
+          <article class="panel"><h3>Mobile and backend</h3><p><a href="https://reactnative.dev/docs/getting-started">React Native</a>, <a href="https://docs.expo.dev/versions/latest/sdk/location/">Expo Location</a> and <a href="https://spring.io/projects/spring-boot">Spring Boot</a>.</p></article>
+          <article class="panel"><h3>Realtime and AI</h3><p><a href="https://firebase.google.com/docs/firestore">Cloud Firestore</a>, <a href="https://firebase.google.com/docs/database">Realtime Database</a>, <a href="https://firebase.google.com/docs/perf-mon">Performance Monitoring</a> and <a href="https://firebase.google.com/docs/ai-logic">Firebase AI Logic</a>.</p></article>
+          <article class="panel"><h3>Campus and imagery</h3><p><a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, the <a href="campus/eiu-rooms.json">EIU room directory</a> and <a href="../assets/portraits/README.md">portrait credits</a>.</p></article>
+        </div>
+        <footer class="slide-foot"><span>OfficeHours Mobile · CSW434</span><span>13 / 13</span></footer>
       </section>
     </main>
   </div>
   <nav class="toolbar" aria-label="Presentation controls">
     <button type="button" id="previous" aria-label="Previous slide" title="Previous slide (Left arrow)">← <span>Previous</span></button>
-    <output id="status" aria-live="polite">1 / 12</output>
+    <output id="status" aria-live="polite">1 / 13</output>
     <button type="button" id="next" title="Next slide (Right arrow)">Next →</button>
     <select id="jump" aria-label="Go to slide"></select>
     <button type="button" id="notes-toggle" aria-expanded="false" aria-controls="notes" title="Toggle presenter notes (N)">Notes</button>
