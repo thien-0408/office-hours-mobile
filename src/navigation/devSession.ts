@@ -62,6 +62,7 @@ export function useDevRole(): UserRole | null {
 export type AppSession = {
   status: SessionStatus;
   role: UserRole | null;
+  firebaseUserId: string | null;
   signOut: () => Promise<void>;
 };
 
@@ -73,12 +74,14 @@ export function useAppSession(): AppSession {
     return {
       status: 'signedIn',
       role: FAKE_USERS[dev].role,
+      firebaseUserId: null,
       signOut: async () => setDevRole(null),
     };
   }
   return {
     status: session.status,
     role: session.role,
+    firebaseUserId: session.firebaseUserId,
     signOut: session.signOut,
   };
 }

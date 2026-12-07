@@ -15,6 +15,7 @@ import { queryClient } from './src/api/queryClient';
 import { GlassProvider, SheetRecede } from './src/components/motion';
 import { loadHapticPreference } from './src/components/motion/haptics';
 import { SessionProvider } from './src/features/auth/session/SessionProvider';
+import { FirestoreSync } from './src/firebase/FirestoreSync';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { colors } from './src/theme';
 
@@ -41,6 +42,7 @@ function App() {
         {fontsLoaded ? (
           <QueryClientProvider client={queryClient}>
             <SessionProvider>
+              <FirestoreSync />
               <GlassProvider>
                 <SheetRecede>
                   <NavigationContainer theme={navTheme}>

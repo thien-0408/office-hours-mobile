@@ -34,24 +34,32 @@ import { TopNav } from '../../../components/TopNav';
 import { resolveTarget } from '../../../navigation/roleConfig';
 import { colors, fonts, ls, space } from '../../../theme';
 import { useAppSession } from '../../../navigation/devSession';
+import { useProjectedNotifications } from '../../../firebase/useProjectedNotifications';
 import { formatNotificationRelativeTime } from '../notificationTime';
 
 const FILTER_OPTIONS: SegOption[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'unread', label: 'Chưa đọc' },
 ];
+const SYNCED_FILTER_OPTIONS: SegOption[] = [
+  ...FILTER_OPTIONS,
+  { value: 'synced', label: 'Đã đồng bộ' },
+];
+type Filter = 'all' | 'unread' | 'synced';
 
 export function NotificationsScreen() {
   const navigation = useNavigation();
-  const { role } = useAppSession();
+  const { role, firebaseUserId } = useAppSession();
   const focused = useIsFocused();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   const isTabRoot = useNavigationState(s => s.type === 'tab');
 
-  const [filter, setFilter] = useState<'all' | 'unread'>('all');
+  const [filter, setFilter] = useState<Filter>('all');
+  const synced = filter === 'synced' && !!firebaseUserId;
+  const rest = useNotifications({ unreadOnly: filter === 'unread' ? true : undefined }, !synced);
+  const projected = useProjectedNotifications(firebaseUserId ?? null, synced);
 
-  // TODO(MO-20): Listen to Firestore users/{uid}/notifications for realtime updates
   const {
     data,
     fetchNextPage,
@@ -61,9 +69,7 @@ export function NotificationsScreen() {
     isError,
     refetch,
     isRefetching,
-  } = useNotifications({
-    unreadOnly: filter === 'unread' ? true : undefined,
-  });
+  } = synced ? projected : rest;
 
   const markReadMutation = useMarkNotificationRead();
   const markAllMutation = useMarkAllNotificationsRead();
@@ -176,6 +182,13 @@ export function NotificationsScreen() {
             onPress={() => refetch()}
             style={styles.retryButton}
           />
+          {synced ? (
+            <Button
+              variant="quiet"
+              title="Xem toàn bộ mục chưa đọc"
+              onPress={() => setFilter('unread')}
+            />
+          ) : null}
         </View>
       );
     }
@@ -196,7 +209,9 @@ export function NotificationsScreen() {
         ListEmptyComponent={
           <View style={styles.centerContainer}>
             <Text style={styles.emptyText}>
-              {filter === 'unread'
+              {synced
+                ? 'Chưa có thông báo chưa đọc đã đồng bộ.'
+                : filter === 'unread'
                 ? 'Không có thông báo chưa đọc'
                 : 'Chưa có thông báo nào'}
             </Text>
@@ -242,11 +257,14 @@ export function NotificationsScreen() {
 
       <View style={styles.filterContainer}>
         <Seg
-          options={FILTER_OPTIONS}
-          value={filter}
-          onChange={val => setFilter(val as 'all' | 'unread')}
+          options={firebaseUserId ? SYNCED_FILTER_OPTIONS : FILTER_OPTIONS}
+          value={filter === 'synced' && !synced ? 'all' : filter}
+          onChange={val => setFilter(val as Filter)}
         />
       </View>
+      {synced ? (
+        <Text style={styles.syncLabel}>Thông báo chưa đọc đã đồng bộ lên Firebase.</Text>
+      ) : null}
 
       <Loadable
         loading={isLoading}
@@ -273,6 +291,12 @@ export function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
+  syncLabel: {
+    color: colors.fg2,
+    paddingHorizontal: space.gutter,
+    marginBottom: space.sm,
+    fontSize: 13,
+  },
   root: {
     flex: 1,
     backgroundColor: 'transparent',

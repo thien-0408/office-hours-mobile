@@ -14,8 +14,10 @@ import { queryKeys } from './queryKeys';
 
 export function useNotifications(
   filters: Omit<NotificationListQuery, 'page'> = {},
+  enabled = true,
 ) {
   return useInfiniteQuery({
+    enabled,
     queryKey: queryKeys.notifications.list(filters),
     queryFn: ({ pageParam }) =>
       listNotifications({

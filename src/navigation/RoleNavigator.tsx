@@ -31,6 +31,7 @@ import {
 } from '../features/dashboard';
 import { ROLE_SPECS, type TabIconName } from './roleConfig';
 import { SCREEN_COMPONENTS } from './screenComponents';
+import { usePushNotifications } from '../firebase/usePushNotifications';
 import type { AnyStackParamList, AnyTabParamList } from './types';
 
 const ICONS: Record<TabIconName, LucideIcon> = {
@@ -94,6 +95,7 @@ function useTabBadges(role: UserRole): Record<string, string | undefined> {
 function tabsFor(role: UserRole) {
   const renderTabBar = tabBarFor(role);
   function Tabs() {
+    usePushNotifications(role);
     const badges = useTabBadges(role);
     return (
       <Tab.Navigator tabBar={renderTabBar} screenOptions={tabScreenOptions}>

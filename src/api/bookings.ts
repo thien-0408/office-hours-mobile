@@ -1,4 +1,5 @@
 import { api } from './client';
+import { startPerformanceTrace } from '../firebase/performance';
 import type {
   Booking,
   BookingListQuery,
@@ -19,10 +20,15 @@ export function createBooking(payload: CreateBookingPayload): Promise<Booking> {
 }
 
 /** GET /bookings?status&page&size&sort. Student: own; lecturer: to review; admin: any. */
-export function listBookings(
+export async function listBookings(
   query: BookingListQuery = {},
 ): Promise<Page<Booking>> {
-  return api.get<Page<Booking>>('/bookings', { query });
+  const stop = startPerformanceTrace('booking_list_fetch');
+  try {
+    return await api.get<Page<Booking>>('/bookings', { query });
+  } finally {
+    stop?.();
+  }
 }
 
 /** GET /bookings/{id}. */
