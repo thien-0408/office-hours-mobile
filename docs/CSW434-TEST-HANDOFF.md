@@ -4,8 +4,8 @@ Cập nhật ngày 07/12/2026. Dùng file này làm điểm vào khi mở phiên
 
 ## Bắt đầu trong chat mới
 
-- Mở chat mới với cùng workspace `C:\Users\nguye\Capstone\office-hours-mobile`. Bản triển khai hiện nằm trong working tree local trên `main`. Giữ nguyên các thay đổi đang có để dùng đúng bản cần nghiệm thu.
-- ADB đã nhận **RMX3563, Android 14** ở trạng thái `device`. Package `vn.edu.eiu.officehours` đã có trên máy. Repo có APK debug ARM64 tại `android/app/build/outputs/apk/debug/app-debug.apk`. Cài đè APK sau khi đã bật Metro và kiểm tra backend, vì trạng thái package hiện tại chưa xác nhận phiên bản APK đang cài.
+- Mở chat mới với cùng workspace `C:\Users\nguye\Capstone\office-hours-mobile`. Bản triển khai đã commit trên main, mốc mã 4f98b78. Backend, Metro, web và container OfficeHours đã dừng theo yêu cầu. Khởi động lại môi trường trước khi nghiệm thu tiếp.
+- Thiết bị đã dùng là **RMX3563, Android 14**. Kiểm tra lại adb devices vì trạng thái USB có thể thay đổi. Package `vn.edu.eiu.officehours` đã có trên máy. Repo có APK debug ARM64 tại `android/app/build/outputs/apk/debug/app-debug.apk`. Cài đè APK sau khi đã bật Metro và kiểm tra backend, vì trạng thái package hiện tại chưa xác nhận phiên bản APK đang cài.
 - Với một điện thoại, bắt đầu bằng mở app và đăng nhập, sau đó test **UI bản đồ → Firestore duyệt lịch bằng phiên giảng viên trên web → hai tính năng AI → Performance**. Ghi riêng ca FCM test đến thiết bị và ca GPS cần thiết bị Android thứ hai.
 
 Sao chép vào chat mới:
@@ -16,13 +16,13 @@ Sao chép vào chat mới:
 
 | Phần | Đã tích hợp | Còn cần xác nhận |
 |---|---|---|
-| Tóm tắt biên bản | Gemini tạo bản nháp tiếng Việt. Giảng viên sửa, chọn áp dụng rồi mới lưu qua REST. | Chạy với Gemini thật, thử lỗi mạng và lưu bằng chứng. |
-| Thời khóa biểu từ ảnh | Chọn ảnh JPG, PNG hoặc WebP tối đa 8 MB. Gemini trả các dòng lịch để kiểm tra và sửa trước khi import. | Thử ảnh rõ, ảnh mờ, ảnh không phải thời khóa biểu và đối chiếu từng dòng sau khi lưu. |
-| Firestore realtime | Listener booking và thông báo làm mới cache REST. Bộ lọc **Đã đồng bộ** đọc các thông báo chưa đọc trong Firestore bằng cursor. **Tất cả** và **Chưa đọc** tiếp tục lấy lịch sử đầy đủ qua REST. | Deploy index, rồi nghiệm thu duyệt lịch và chuyển trang trên Cloud Firestore. |
+| Tóm tắt biên bản | Gemini tạo bản nháp tiếng Việt. Giảng viên sửa, chọn áp dụng rồi mới lưu qua REST. | Đã chạy Gemini thật, sửa và lưu REST 200 sau Đã gặp. Còn lỗi lưu 409 khi booking vẫn CONFIRMED. |
+| Thời khóa biểu từ ảnh | Chọn ảnh JPG, PNG hoặc WebP tối đa 8 MB. Gemini trả các dòng lịch để kiểm tra và sửa trước khi import. | Đã thử ảnh rõ, mờ, ảnh khác và lưu batch 201. Còn lỗi PDF thiếu giờ, nhãn nguồn review và lịch hiển thị theo thứ. |
+| Firestore realtime | Listener booking và thông báo làm mới cache REST. Bộ lọc **Đã đồng bộ** đọc các thông báo chưa đọc trong Firestore bằng cursor. **Tất cả** và **Chưa đọc** tiếp tục lấy lịch sử đầy đủ qua REST. | Booking tự cập nhật trên Android đã đạt. Truy vấn unread bị chặn do thiếu index, quyền tạo index trả 403. |
 | Realtime Database | Mobile gửi vị trí trong booking trực tiếp đã xác nhận theo UID, sau khi đăng ký thao tác xóa phía server khi ngắt kết nối. Dừng gửi khi rời màn hình, tắt chia sẻ hoặc hết phiên. | Dùng hai Android trong giờ hẹn để thử nhận vị trí, mất mạng và dọn node. |
 | Cloud Messaging | Android có quyền thông báo, channel `office_hours`, xử lý mở app từ push và điều hướng theo role. | Test với một push đích danh thiết bị. Gửi push nghiệp vụ riêng tư cần backend quản lý đăng ký thiết bị. |
-| Performance | SDK Android và bốn trace `booking_list_fetch`, `booking_projection_refresh`, `location_to_render`, `presence_publish`. | Thu số liệu thật trên Firebase Console. |
-| Bản đồ | Từ booking trực tiếp đã xác nhận, **Đến phòng hẹn** mở campus. Chọn tòa để zoom và tách tầng, mở sơ đồ để xem phòng đích. Có chọn tầng tay và nút về GPS. | Xác minh dữ liệu Block 11 ngoài thực địa, GPS, chế độ giảm chuyển động và độ mượt trên Android. |
+| Performance | SDK Android và bốn trace `booking_list_fetch`, `booking_projection_refresh`, `location_to_render`, `presence_publish`. | Đã có log SDK cho ba trace, số mẫu và trung vị trong checklist. Còn Console và presence_publish. |
+| Bản đồ | Từ booking trực tiếp đã xác nhận, **Đến phòng hẹn** mở campus. Chọn tòa để zoom và tách tầng, mở sơ đồ để xem phòng đích. Có chọn tầng tay và nút về GPS. | Đã kiểm tra luồng phòng và giảm chuyển động trên debug. Cutaway và sơ đồ B11 tầng 2 có ảnh 64–67. Còn xác minh thực địa, quy ước tầng và release. |
 
 Composite index cho **Đã đồng bộ** nằm trong [firestore.indexes.json](../firestore.indexes.json). Đối chiếu các index đang dùng trên project trước khi deploy bằng `npx firebase deploy --only firestore:indexes --project officehours-a5acd`, giữ các index hiện có và chờ trạng thái **Enabled**. Firestore Emulator kiểm tra truy vấn và rules, còn Cloud Firestore kiểm tra index thật.
 
@@ -50,7 +50,7 @@ Pop-Location
 - `__tests__/rtdb-transport.test.ts` kiểm tra đăng ký xóa khi ngắt kết nối trước khi ghi, nhận dữ liệu của người kia và dừng gửi sau khi đóng phiên.
 - APK debug nằm tại `android/app/build/outputs/apk/debug/app-debug.apk`. Lệnh trên build cho điện thoại ARM64. Khi cần emulator x86_64, đổi tham số kiến trúc hoặc dùng cấu hình Gradle mặc định. Android debug cần Metro khi chạy.
 
-TypeScript và lint đạt. Jest đạt 529 test trong 47 bộ. Firestore Emulator đạt 3 test, RTDB Emulator đạt 34 test. APK debug ARM64 build thành công và Metro xuất được bundle Android. Đã mở deck HTML trong Chrome để kiểm tra slide References. Thiết bị đã kết nối, các ca nghiệm thu Android bên dưới đang chờ chạy.
+TypeScript và lint đạt. Kiểm tra trước commit đạt 536 test trong 48 bộ. Firestore Emulator đạt 3 test, RTDB Emulator đạt 34 test. APK debug ARM64 build thành công và Metro xuất được bundle Android. Đã mở deck HTML trong Chrome để kiểm tra slide References. Thiết bị đã kết nối, kết quả Android đã ghi trong checklist, các ca còn mở được đánh dấu theo điều kiện cần.
 
 ## 2. Chuẩn bị Android và backend
 

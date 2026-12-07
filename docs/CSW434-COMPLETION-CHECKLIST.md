@@ -29,7 +29,7 @@ Listener booking đã được xác nhận trên Cloud Firestore và Android. B�
 RTDB transport và phần nhận push trên Android đã có mã. Push nghiệp vụ riêng tư cần đăng ký thiết bị ở backend. [Cách kiểm thử RTDB và FCM](CSW434-TEST-HANDOFF.md#rtdb--chia-sẻ-giữa-hai-thiết-bị)
 
 - [ ] Dùng hai tài khoản demo trên hai máy Android. Sinh viên đặt lịch, giảng viên duyệt, hai bên thấy lịch cập nhật và trao đổi được trong chat của booking.
-- [ ] Thay transport mô phỏng bằng RTDB cho `/bookingLive/{bookingId}/{uid}`. Thử hai máy thấy GPS của nhau khi cả hai đồng ý chia sẻ và booking còn hiệu lực. Kiểm tra giới hạn tần suất ghi, tắt chia sẻ, mất kết nối và hết phiên.
+- [ ] Transport RTDB đã tích hợp cho `/bookingLive/{bookingId}/{uid}`. Còn thử hai máy thấy GPS của nhau khi cả hai đồng ý chia sẻ và booking còn hiệu lực. Kiểm tra giới hạn tần suất ghi, tắt chia sẻ, mất kết nối và hết phiên.
 - [ ] Gửi FCM từ backend đến điện thoại thật. Xác minh thông báo xuất hiện khi app ở background và mở đúng booking hoặc phòng chat khi chạm. Lưu bằng chứng nhận trên thiết bị.
 - [ ] Chạy lại các bài test liên quan và ghi kết quả nghiệm thu trên bản Android release. Ghi commit, mẫu máy, phiên bản Android và điều kiện thử GPS.
 
@@ -55,13 +55,13 @@ Luồng mở từ booking và chuyển campus → tòa → tầng đã có mã. 
 
 ## 4. Slide và hồ sơ bảo vệ
 
-- [x] Bổ sung slide **References** vào [bản trình bày tiếng Anh](OFFICEHOURS-PRESENTATION.html). Deck có 13 slide.
-- [ ] Cập nhật slide với kết quả nghiệm thu Android và các số liệu Performance.
-- [ ] Đối chiếu đủ tám mục của đề. Giới thiệu, công nghệ, kiến trúc, tính năng, tối ưu hiệu năng, kết quả, hướng phát triển và tài liệu tham khảo.
+- [x] Bổ sung slide **References** vào [bản trình bày tiếng Anh](OFFICEHOURS-PRESENTATION.html). Deck có 15 slide.
+- [x] Cập nhật slide với kết quả nghiệm thu Android và các số liệu Performance. Ba trace dùng log SDK, chờ xác nhận Console.
+- [x] Đối chiếu đủ tám mục của đề. Giới thiệu, công nghệ, kiến trúc, tính năng, tối ưu hiệu năng, kết quả, hướng phát triển và tài liệu tham khảo.
 - [ ] Cập nhật [báo cáo kỹ thuật](OFFICEHOURS-MOBILE-REPORT.md) và [ảnh minh chứng](../report-screenshots/README.md) với hai luồng AI, số liệu Performance, định vị hai máy và bản đồ mới. Chụp bằng tài khoản demo.
 - [ ] Chuẩn bị một kịch bản demo xuyên suốt và một video hoặc bộ ảnh dự phòng. Đảm bảo cả hai thành viên có thể trình bày và tái hiện các luồng theo yêu cầu của đề.
 
-App có 28 màn hình trong danh mục và deck có 13 slide. Bộ ảnh báo cáo ngày 06/12 có 24 ảnh. Bộ ảnh nghiệm thu bổ sung nằm trong mục 5. Lần kiểm tra gần nhất ghi trong bàn giao có 47 bộ Jest với 529 test đạt.
+App có 28 màn hình trong danh mục và deck có 15 slide. Bộ ảnh báo cáo ngày 06/12 có 24 ảnh. Bộ ảnh nghiệm thu bổ sung nằm trong mục 5. Lần kiểm tra gần nhất ghi trong bàn giao có 48 bộ Jest với 536 test đạt.
 
 ## 5. Nhật ký nghiệm thu Android debug ngày 07/12/2026
 
@@ -86,3 +86,12 @@ Backend local chỉ có phòng B08 và B09. Ca MAP dùng bản ghi mẫu 201.B11
 - **Một Android và một phiên web đủ:** duyệt lịch, listener Firestore và kiểm tra thông báo cập nhật giữa hai tài khoản demo.
 - **Một Android đủ cho FCM test:** cần quyền gửi test tới token riêng và kiểm tra foreground/background/đã đóng. Push nghiệp vụ riêng tư còn cần backend quản lý đăng ký thiết bị để gửi đích danh.
 - **Firebase Console:** xác nhận custom traces sau khi dữ liệu được gửi và xử lý. Ca Firestore cursor cần composite index đã sẵn sàng.
+
+
+### Bản đồ kiến trúc và hồ sơ sau commit
+
+Mốc mã mobile 4f98b78 gồm bảy commit tính năng. Cutaway có tầng mở, bố cục B11 tầng 2 theo bản vẽ ngày 18.02.2025 và lõi cầu thang/thang máy. Nội thất các tầng khác còn khái quát. Nhãn hiện dùng tầng 1 là trệt theo PDF, cần đối chiếu quy ước trong phác thảo người dùng với thực địa.
+
+[Campus](../report-screenshots/64-qa-architecture-campus.png) · [Cutaway](../report-screenshots/65-qa-architecture-block11-cutaway.png) · [Tầng 2](../report-screenshots/66-qa-architecture-block11-floor2.png) · [Tầng 3](../report-screenshots/67-qa-architecture-block11-floor3.png)
+
+Bộ trình bày được cập nhật thành 15 slide, có ảnh map mới, hai luồng AI, số liệu log SDK Performance và ghi chú người thuyết trình. TypeScript, ESLint, 536 test trong 48 bộ đạt ở lượt trước commit. Backend, Metro, web và container OfficeHours đã dừng.

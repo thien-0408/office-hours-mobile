@@ -34,3 +34,6 @@ Luồng 07–09 và 16–19 dùng cùng một lịch online demo ngày 07/12/202
 Chụp trực tiếp trên RMX3563. Có thể mở từng tầng bằng cách chạm mô hình mặt cắt hoặc dùng bộ chọn tầng. [Campus](64-qa-architecture-campus.png) · [Mặt cắt Block 11](65-qa-architecture-block11-cutaway.png) · [Tầng 2](66-qa-architecture-block11-floor2.png) · [Tầng 3](67-qa-architecture-block11-floor3.png)
 
 Mặt bằng tầng 2 Block 11 được dựng theo bản vẽ ngày 18/02/2025. Nội thất, mái và cảnh quan là minh họa.
+
+
+Ảnh bản đồ kiến trúc bổ sung gồm [campus](64-qa-architecture-campus.png), [cutaway Block 11](65-qa-architecture-block11-cutaway.png), [sơ đồ tầng 2](66-qa-architecture-block11-floor2.png) và [tầng 3](67-qa-architecture-block11-floor3.png). Bố cục tầng 2 dựa trên bản vẽ trường ngày 18.02.2025. Các tầng khác còn dùng mô hình khái quát.

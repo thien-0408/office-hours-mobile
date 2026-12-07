@@ -4,11 +4,11 @@
 
 **Bối cảnh:** Eastern International University (EIU)
 
-**Bản đối chiếu:** 06/12/2026. Mobile trên nhánh `feat/mobile-foundation` tại `c87b027`, backend local trên `feature/realtime-hybrid` tại `e07a53c`. Thiết bị kiểm thử là Android RMX3563.
+**Bản đối chiếu:** 07/12/2026. Mobile trên nhánh main tại 4f98b78, gồm bảy commit theo tính năng. Backend local feature/realtime-hybrid tại e07a53c. Android RMX3563, Android 14, debug ARM64.
 
-**Cập nhật triển khai 07/12/2026.** Mobile đã có hai luồng Gemini, listener Firestore, bộ lọc thông báo có cursor, transport vị trí RTDB, xử lý nhận FCM, bốn trace Performance và luồng bản đồ từ booking đến phòng. Các ghi nhận chi tiết bên dưới mô tả mốc đối chiếu ngày 06/12. Dùng [bàn giao kiểm thử](CSW434-TEST-HANDOFF.md) cho trạng thái mã hiện tại và ca Android đang chờ.
+**Kết quả nghiệm thu 07/12/2026.** Hai luồng Gemini đã chạy thật sau khi đăng ký App Check debug token. Firestore cập nhật booking trên Android trong tối đa 2,65 giây ở chi tiết và 1,73 giây ở danh sách. Ba trace Performance có log SDK. Bản đồ có cutaway và sơ đồ phòng Block 11 theo bản vẽ. Chi tiết lỗi và ca còn mở nằm trong [checklist nghiệm thu](CSW434-COMPLETION-CHECKLIST.md).
 
-Tài liệu dùng để viết báo cáo kỹ thuật, chuẩn bị hình minh họa và bảo vệ đồ án. Khi nộp, cập nhật tên thành viên, giảng viên, phiên bản bàn giao và số liệu đo của nhóm. Kết quả kiểm chứng gồm lượt chạy trên Android, kiểm tra API với backend local và kiểm tra project Firebase dev. [Bộ 24 ảnh và chú thích](../report-screenshots/README.md) · [Kết quả kiểm tra backend và Firebase](BACKEND-FIREBASE-SETUP.md)
+Tài liệu dùng để viết báo cáo kỹ thuật, chuẩn bị hình minh họa và bảo vệ đồ án. Khi nộp, cập nhật tên thành viên, giảng viên, phiên bản bàn giao và số liệu đo của nhóm. Kết quả kiểm chứng gồm lượt chạy trên Android, kiểm tra API với backend local và kiểm tra project Firebase dev. [Ảnh Android và chú thích](../report-screenshots/README.md) · [Kết quả kiểm tra backend và Firebase](BACKEND-FIREBASE-SETUP.md)
 
 ## 1. Tóm tắt có thể dùng trong báo cáo
 
@@ -42,11 +42,11 @@ OfficeHours Mobile là ứng dụng React Native hỗ trợ sinh viên EIU tìm 
 |---|---|---|
 | Chủ đề realtime, giao tiếp hai chiều | Chat STOMP gửi/nhận, typing, read, tải bù qua REST. Có kiểm thử client và quản lý kết nối | Quay luồng trên hai thiết bị hoặc hai client với backend thật, ghi điều kiện mạng |
 | Tối thiểu 20 màn hình | Đăng ký 28 route, gồm Welcome số 0 và màn số 1–27. Campus Activity dùng placeholder. Một số luồng có TODO | Đếm theo tiêu chí chấm của môn và lập bảng ảnh màn hình thực tế |
-| Firebase là database chính theo đề | PostgreSQL giữ dữ liệu nghiệp vụ. Android đã dùng Firebase Auth. Backend đã ghi dữ liệu thử vào Firestore và RTDB. Rules RTDB đã qua kiểm thử emulator | Xác nhận bằng văn bản việc chấp nhận hybrid, kể cả việc chat chạy trên Spring Boot. Hoàn tất listener Firestore, GPS live và push trên Android |
+| Firebase là database chính theo đề | PostgreSQL giữ dữ liệu nghiệp vụ. Android đã dùng Firebase Auth. Backend đã ghi dữ liệu thử vào Firestore và RTDB. Rules RTDB đã qua kiểm thử emulator | Xác nhận bằng văn bản việc chấp nhận hybrid, kể cả việc chat chạy trên Spring Boot. Đã xác minh listener booking. Còn GPS hai máy, push đích danh thiết bị và xác nhận kiến trúc hybrid theo yêu cầu môn |
 | Filter, index, phân trang | REST lọc theo vai trò, trạng thái, khoa hoặc khoảng ngày tùy API. Danh sách REST dùng page index, chat dùng cursor, schema mô tả index | Đưa ví dụ query thật và chỉ số phản hồi. Nếu yêu cầu Firestore filter/index, cần có truy vấn và bằng chứng riêng |
 | Batch, lazy loading, cache | Import PDF qua batch, React Query dùng cache trong bộ nhớ, FlashList ở một số danh sách, tải trang tiếp | Đo thời gian, bộ nhớ và request theo cỡ dữ liệu. Kiểm tra riêng cache bền vững nếu đề yêu cầu offline |
-| Firebase Performance Monitoring | Kế hoạch có `location_to_render` và `presence_publish` | Thêm trace, chạy trên máy thật và xuất số liệu |
-| Tối thiểu hai tính năng AI | PDF dùng parser theo bố cục. Biên bản lưu thủ công và có mã nền Firebase AI Logic | Hai tính năng AI cần được tích hợp, đánh giá và có bằng chứng riêng. Nhập PDF theo quy tắc có thể trình bày như tự động hóa nhập liệu |
+| Firebase Performance Monitoring | Ba trace đã ghi log SDK Android | Xác nhận dữ liệu trên Console và đo presence_publish trong ca hai máy |
+| Tối thiểu hai tính năng AI | Gemini tóm tắt biên bản và OCR ảnh, người dùng sửa trước khi lưu | Bổ sung đánh giá chất lượng trên tập dữ liệu lớn hơn. PDF text có ca thiếu giờ |
 | Thuyết trình 10–15 slide | Có thể dùng các sơ đồ, bảng tính năng và kịch bản demo ở cuối file | Đối chiếu 8 mục của đề gốc, bổ sung ảnh thật và số liệu có nguồn |
 
 ## 3. Kiến trúc hệ thống
@@ -72,10 +72,10 @@ flowchart LR
     B -->|Projection sau commit| F[(Firestore)]
     B -->|Metadata phiên vị trí| D[(Realtime Database)]
     B -.->|API FCM đã kiểm tra validate_only| C[FCM]
-    F -.->|Listener dự kiến| M
-    M -.->|Ghi tọa độ dự kiến| D
-    D -.->|Đọc tọa độ dự kiến| M
-    C -.->|Nhận push dự kiến| M
+    F -->|Listener làm mới cache REST| M
+    M -.->|Ghi tọa độ qua SDK| D
+    D -.->|Đọc tọa độ qua SDK| M
+    C -.->|Nhận push, chờ nghiệm thu thiết bị| M
     M -->|Đọc PDF cục bộ| P[Expo module Kotlin và PDFBox]
     M -->|Vị trí và áp suất| S[Cảm biến thiết bị]
 ```
@@ -149,14 +149,14 @@ App chờ nạp font và phục hồi phiên. Khi chưa có phiên, auth stack c
 | 15 | `Reschedule` | SV | Chọn slot mới của cùng giảng viên và gửi yêu cầu đổi |
 | 16 | `Waitlist` | SV | Danh sách chờ qua REST, đồng hồ hết hạn offer, chấp nhận hoặc từ chối |
 | 17 | `MySchedule` | SV, GV | Lịch bận, thêm/xóa mục, lịch sử import |
-| 18 | `ScheduleScan` | SV, GV | Chọn PDF AAO trên Android, soát lại và lưu batch |
+| 18 | `ScheduleScan` | SV, GV | Chọn PDF AAO hoặc ảnh OCR Gemini, sửa các dòng và lưu batch |
 | 19 | `Chat` | SV, GV | Chat STOMP, lịch sử REST, typing, read, gửi lại và điểm danh GV khi đủ điều kiện |
 | 20 | `CampusMap` | SV, GV | Campus 3D, block/tầng/phòng, vị trí máy và bản đồ đường phố ngoài campus |
 | 21 | `LocationConsent` | SV, GV | Giải thích, ghi nhận đồng ý, xin quyền vị trí hệ điều hành |
-| 22 | `LiveMeeting` | SV, GV | Giao diện chia sẻ theo booking và trạng thái vị trí. Transport mặc định trong bộ nhớ |
+| 22 | `LiveMeeting` | SV, GV | Giao diện chia sẻ theo booking và trạng thái vị trí. Transport RTDB, đăng ký xóa khi ngắt kết nối trước khi ghi |
 | 23 | `Availability` | GV | Quy tắc giờ tiếp lặp và ngoại lệ theo học kỳ |
 | 24 | `ReviewQueue` | GV | Duyệt/từ chối, xem hàng đợi liên quan |
-| 25 | `MeetingRecord` | GV | Ghi điểm danh và ghi chú qua REST. Nút tóm tắt đang tắt |
+| 25 | `MeetingRecord` | GV | Ghi điểm danh và ghi chú qua REST. Gemini tạo bản nháp có thể sửa và áp dụng trước khi lưu |
 | 26 | `UserAdmin` | AD | Danh sách, bộ lọc, chỉnh sửa và vô hiệu hóa. Tìm tên/email trên các trang đã tải |
 | 27 | `CampusActivity` | AD | Route placeholder cho thống kê hoạt động campus |
 
@@ -219,7 +219,7 @@ Access token là JWT ngắn hạn, refresh token được quay vòng theo tài l
 - Query keys nhóm dữ liệu theo miền, khóa lọc và ID. `staleTime` mặc định 30 giây. Client retry lỗi mạng hoặc `5xx` với tối đa hai lần thử lại. Mutation mặc định tắt retry, phù hợp với nghiệp vụ có tác động dữ liệu.
 - Màn hình danh sách dùng `useInfiniteQuery` tùy luồng, bắt đầu trang 0, kích thước mặc định 20 từ helper. App nối `content` đã tải và dừng khi đến `totalPages`. Admin tìm tên/email trong tập đã tải, nên kết quả phụ thuộc số trang đang có.
 - Mutation thành công làm mới hoặc cập nhật cache liên quan theo hook. Ví dụ một thay đổi booking ảnh hưởng danh sách, chi tiết, timeline hoặc slot khả dụng. Khi người dùng đổi tài khoản, cache phiên trước được xóa.
-- Dashboard có polling booking 60 giây ở các query liên quan và điều kiện foreground. Notifications và Waitlist có REST. Firestore listener và FCM được dự kiến làm tín hiệu invalidate các query cần tải lại.
+- Dashboard có polling booking 60 giây ở các query liên quan và điều kiện foreground. Notifications và Waitlist có REST. Listener Firestore booking/thông báo làm mới cache REST. FCM đã có xử lý nhận và điều hướng trên Android.
 - Một slot trong Firestore là dữ liệu dùng chung. Backend vẫn cần kiểm tra lịch bận và booking của sinh viên cụ thể trước khi trả slot cá nhân hóa hoặc chấp nhận yêu cầu.
 
 Nguồn: [QueryClient](../src/api/queryClient.ts) · [Hooks API](../src/api/hooks/) · [Polling Dashboard](../src/features/dashboard/hooks.ts)
@@ -368,15 +368,15 @@ PostgreSQL xử lý giao dịch, điều kiện tranh chấp và ràng buộc d�
 | Redis | Cache slot, giới hạn tần suất | Backend quản lý |
 | Firestore | `users/{uid}/bookings/{bookingId}`, `users/{uid}/notifications/{id}`, `users/{uid}/waitlist/{entryId}`, `lecturerSlots/{lecturerId}` | Backend projection sau commit. Client được cấp quyền đọc theo đường |
 | RTDB | `/activeBookings/{bookingId}` | Metadata hai người và khung giờ do backend ghi |
-| RTDB | `/bookingLive/{bookingId}/{uid}` | Client có quyền chỉ ghi node của chính mình trong phòng hợp lệ, transport mobile còn chờ tích hợp |
+| RTDB | `/bookingLive/{bookingId}/{uid}` | Client có quyền chỉ ghi node của chính mình trong phòng hợp lệ, mobile đã dùng SDK RTDB, ca hai máy còn chờ nghiệm thu |
 | RTDB | `/presence/{uid}` | Theo rules hiện tại, giảng viên chỉ ghi node của mình. Mobile có UI trạng thái cục bộ |
-| FCM | Topic `user-<uuid>` theo kiến trúc backend | Publish từ backend, bước subscribe/nhận/điều hướng mobile chưa triển khai |
+| FCM | Topic `user-<uuid>` theo kiến trúc backend | Android đã xử lý nhận và điều hướng. Push riêng tư còn cần backend quản lý token thiết bị |
 
 Backend thiết kế projection chạy sau commit để dữ liệu gốc vẫn nhất quán khi Firebase tạm lỗi. Sự khác biệt giữa thời điểm commit và thời điểm bản sao xuất hiện là eventual consistency. Client dùng trạng thái REST cho quyết định nghiệp vụ và có thể tải lại khi nhận tín hiệu. Không đưa nội dung nhạy cảm vào dữ liệu hiển thị trên màn hình khóa khi kiểm thử push. Camera, GPS và danh sách lớp nên dùng dữ liệu demo đã được phép.
 
 ### 7.3 Xác thực và rules RTDB
 
-Luồng Android là đăng nhập REST → `POST /realtime/firebase-token` với access token → nhận `{ firebaseToken }` → `signInWithCustomToken`. UID Firebase trùng UUID của user, còn ID token có claim `role`. `SessionProvider` thực hiện lại luồng này khi khôi phục phiên và dọn phiên Firebase khi đăng xuất hoặc hết phiên REST. Khi backend trả `503 REALTIME_DISABLED`, app vẫn sử dụng REST. Đăng ký nhận FCM theo phiên còn cần tích hợp.
+Luồng Android là đăng nhập REST → `POST /realtime/firebase-token` với access token → nhận `{ firebaseToken }` → `signInWithCustomToken`. UID Firebase trùng UUID của user, còn ID token có claim `role`. `SessionProvider` thực hiện lại luồng này khi khôi phục phiên và dọn phiên Firebase khi đăng xuất hoặc hết phiên REST. Khi backend trả `503 REALTIME_DISABLED`, app vẫn sử dụng REST. Push đích danh thiết bị còn cần nghiệm thu.
 
 | Đường | Quy tắc và lý do |
 |---|---|
@@ -387,11 +387,14 @@ Luồng Android là đăng nhập REST → `POST /realtime/firebase-token` với
 | `/presence/{uid}` | Người đã xác thực đọc theo rules. Chỉ giảng viên được ghi/xóa node của chính mình. Giá trị `IN_ROOM`, `ON_CAMPUS`, `AWAY` theo proposal trong tài liệu |
 | Đường khác | Mặc định chặn đọc/ghi |
 
-`onDisconnect().remove()` thuộc transport dự kiến. Nếu backend đã xóa `/activeBookings/{id}`, điều kiện truy cập phòng thay đổi ngay cả khi chưa hết 15 phút gia hạn. Việc tắt chia sẻ khi app background, theo dõi trạng thái mất tín hiệu và dọn node cần được xác minh riêng khi có RTDB transport thật. Các bài test emulator kiểm chứng chính sách dữ liệu độc lập với native app.
+Transport RTDB đăng ký onDisconnect().remove() trước khi ghi. Nếu backend đã xóa `/activeBookings/{id}`, điều kiện truy cập phòng thay đổi ngay cả khi chưa hết 15 phút gia hạn. Việc tắt chia sẻ khi app background, theo dõi trạng thái mất tín hiệu và dọn node cần được xác minh riêng trên hai Android trong giờ hẹn. Các bài test emulator kiểm chứng chính sách dữ liệu độc lập với native app.
 
 Nguồn: [Firebase và danh sách màn hình](../SCREENS-FIREBASE.md) · [Hướng dẫn Firebase backend](BACKEND-FIREBASE-SETUP.md) · [RTDB rules](../database.rules.json) · [Mô tả rules và emulator](../firebase/README.md) · [Transport hiện tại](../src/realtime/location/transport.ts)
 
 ## 8. GPS, bản đồ khuôn viên và ước lượng tầng
+
+Bản đồ mới có campus, cutaway theo tầng và sơ đồ 2D. Block 11 tầng 2 dùng bố cục chép từ SO DO PHONG B11-T2.pdf ngày 18.02.2025 với hai dãy phòng, lõi thang bộ và thang máy. Các tầng còn lại và B8–B10 dùng sơ đồ khái quát. Mã phòng và tỷ lệ cục bộ của bản vẽ được giữ riêng với tọa độ GPS. Dữ liệu hiện dùng tầng 1 là trệt, 2xx là tầng 2 theo nhãn bản vẽ. Quy ước khác trong phác thảo người dùng cần đối chiếu ngoài thực địa trước khi đổi dữ liệu.
+
 
 ### 8.1 Dữ liệu và bản đồ
 
@@ -466,13 +469,15 @@ flowchart LR
 
 Nguồn: [Màn nhập PDF](../src/features/schedule/screens/ScheduleScanScreen.tsx) · [PDF reader](../src/features/schedule/pdf/readTimetablePdfs.ts) · [Parser](../src/features/schedule/pdf/parseTimetablePdf.ts) · [Native module](../modules/pdf-text/android/src/main/java/expo/modules/pdftext/PdfTextModule.kt) · [Kiểm thử PDF](../__tests__/timetable-pdf.test.ts) · [Hợp đồng batch](../../office-hours/docs/capstone-api-endpoints.md#4-schedule-import--conflict-source-fr-5-fr-5a-uc10)
 
-### 9.4 Tóm tắt biên bản bằng Gemini
+### 9.4 Hai luồng Gemini đã nghiệm thu
 
-`src/firebase/ai.ts` có hàm `getGeminiModel()` khởi tạo và tái sử dụng model khi được gọi. Mã chọn `GoogleAIBackend`, cấu hình App Check Android `debug` khi phát triển và `playIntegrity` khi release, với ID model `gemini-3.5-flash-lite`. Ở `MeetingRecordScreen`, nút “Tóm tắt tự động” đang tắt. Giảng viên nhập `notes` và lưu bằng `PATCH /bookings/{id}/meeting-record`.
+Gemini AI Logic dùng model gemini-3.5-flash-lite và App Check. Debug token của RMX3563 đã được đăng ký sau khi nhận lỗi 401. Biên bản giữ nguyên ghi chú khi bản nháp xuất hiện, cho sửa và áp dụng trước khi lưu. Ca mất mạng giữ được đầu vào. Sau thao tác Đã gặp, PATCH biên bản trả 200 và PostgreSQL có nội dung đã sửa. Mở Biên bản ở booking còn CONFIRMED cho phép nhập nhưng lưu trả 409.
 
-Thiết kế cho MO-28: lấy ghi chú do giảng viên chủ động chọn → gửi yêu cầu sinh bản nháp → cho soát và sửa → chỉ đưa bản nháp vào ghi chú khi người dùng chọn dùng → lưu bằng REST hiện có. Tiêu chí đánh giá có thể gồm độ trung thực với đầu vào, giữ đủ quyết định và việc cần làm, tiếng Việt dễ đọc, thời gian phản hồi, tỷ lệ lỗi và tỷ lệ người dùng sửa lại. Smoke test trả lời “OK” chỉ kiểm tra cấu hình dịch vụ, khác với đánh giá chất lượng tóm tắt và trải nghiệm người dùng.
+OCR ảnh trích được một dòng CSW 309, ngày 25/11, 07:30–11:30 và phòng LAB403.B08 từ ảnh trang 1 PDF AAO. Kết quả chọn sai thứ, người dùng sửa Thứ 5 thành Thứ 4 và nhập ngày đầy đủ trước khi MERGE. Batch trả 201, thêm 1, bỏ qua 0, thay 0. Ảnh mờ và ảnh không có lịch báo chưa đọc được dòng nào.
 
-Nguồn: [Gemini helper](../src/firebase/ai.ts) · [Biên bản họp](../src/features/review/screens/MeetingRecordScreen.tsx) · [Thiết lập AI Logic Android](../SCREENS-FIREBASE.md#kiểm-tra-firebase-ai-logic-trên-android)
+PDF text trực tiếp đọc ra bốn dòng nhưng thiếu cả giờ bắt đầu và kết thúc. Màn lịch đang lọc theo thứ nên dòng ngày 25/11 xuất hiện ở Thứ 4 của tuần 7–13/12. Đây là các ca lỗi còn mở.
+
+[Ảnh và kết quả AI](CSW434-COMPLETION-CHECKLIST.md#5-nhật-ký-nghiệm-thu-android-debug-ngày-07122026)
 
 ## 10. Bảo mật, quyền riêng tư và độ tin cậy
 
@@ -481,7 +486,7 @@ Nguồn: [Gemini helper](../src/firebase/ai.ts) · [Biên bản họp](../src/fe
 | Truy cập tài nguyên của người khác | JWT, role, kiểm tra ownership trên backend và rules Firebase theo UID | Test REST bằng hai tài khoản và một người ngoài booking. Test Firebase độc lập với RTDB emulator |
 | Token hết hạn khi có nhiều request | SecureStore, refresh single-flight, chỉ retry request đủ điều kiện, xóa cache lúc kết thúc phiên | Mô phỏng hai request `401`, kiểm tra một lần refresh và token mới được dùng |
 | Hai người tranh cùng slot | Kiểm tra service, transaction, ràng buộc GiST cho `CONFIRMED`, phản hồi xung đột | Tạo hai yêu cầu `PENDING` cùng slot, xác nhận và kiểm tra timeline, response và kết quả lưu |
-| Cập nhật từ Firebase tới muộn | Projection sau commit, REST giữ trạng thái nghiệp vụ, app dự kiến invalidate theo sự kiện | So timestamp backend và listener khi tích hợp. Ghi trường hợp Firebase lỗi nhưng REST vẫn trả kết quả |
+| Cập nhật từ Firebase tới muộn | Projection sau commit, REST giữ trạng thái nghiệp vụ, app invalidate cache theo listener Firestore | So timestamp backend và listener khi tích hợp. Ghi trường hợp Firebase lỗi nhưng REST vẫn trả kết quả |
 | Chat chập chờn hoặc gửi lại | `clientMessageId`, merge theo server ID, REST `after`, trạng thái gửi lại | Ngắt mạng, gửi từ máy kia, nối lại và đếm đúng số tin mỗi ID |
 | Lộ tọa độ thiết bị | Consent, quyền foreground, giới hạn booking/UID/thời gian, dọn node theo vòng đời thiết kế | Phân biệt GPS cục bộ và chia sẻ. Test bên thứ ba, bật/tắt và hết giờ trên hai thiết bị khi đã tích hợp |
 | Tệp nhập sai hoặc lỗi từng dòng | Native reader + parser, màn soát lại, validate toàn batch, hiển thị `rowIndex` | Thử PDF ảnh/hỏng, dòng giờ sai hoặc trùng và kiểm lịch trước/sau khi batch thất bại |
@@ -517,7 +522,7 @@ Môi trường kiểm thử là Windows, Node `v24.19.0`, npm `12.0.2`, Java `21
 
 | Lệnh | Kết quả | Phạm vi chứng minh |
 |---|---|---|
-| `npm test -- --runInBand` | 42 suites, 520 test đạt | Tích hợp phiên Firebase với mock, logic nghiệp vụ, component, HTTP/STOMP và parser PDF với fixture |
+| `npm test -- --runInBand` | 48 suites, 536 test đạt | Tích hợp phiên Firebase với mock, logic nghiệp vụ, component, HTTP/STOMP và parser PDF với fixture |
 | `npm run lint` | Mã thoát 0 | ESLint trên repo |
 | `npm run test:rules` | 1 suite, 34 test đạt | Quyền đọc/ghi, UID, khung giờ, ràng buộc payload, presence trên RTDB emulator `demo-officehours` |
 | `npx tsc --noEmit` | Mã thoát 0 | Kiểm tra kiểu TypeScript |
@@ -530,11 +535,22 @@ Jest có cảnh báo `act(...)` quanh việc nạp font trong test App và cản
 | Android và REST | Đăng nhập bốn tài khoản demo để chụp 24 ảnh. Sinh viên đặt lịch, giảng viên duyệt, timeline hiển thị trạng thái và phòng chat mở theo lịch đã xác nhận. |
 | Firebase Auth | Ba tài khoản demo đổi custom token thành ID token với UID và role đúng. Trên Android, thử đăng nhập, mở lại app để khôi phục phiên và đăng xuất. |
 | Firestore và RTDB cloud | Booking demo khớp PostgreSQL. Firestore có bản sao booking, thông báo xác nhận và dữ liệu slot. RTDB có metadata đúng UID và khung giờ. Hai người tham gia đọc được dữ liệu được cấp quyền, tài khoản ngoài booking và truy cập ẩn danh bị chặn. |
-| FCM | API v1 trả `200` với `validate_only`. Nghiệm thu push trên thiết bị còn chờ tích hợp. |
+| FCM | API v1 trả `200` với `validate_only`. Nghiệm thu push đích danh thiết bị còn chờ. |
 
-GPS qua RTDB giữa hai thiết bị, listener Firestore trên Android, Gemini và số liệu hiệu năng release còn cần kiểm chứng riêng. [Ảnh minh chứng Android](../report-screenshots/README.md) · [Ghi chú kiểm tra Firebase](BACKEND-FIREBASE-SETUP.md)
+Firestore booking và hai luồng Gemini đã được xác minh trên Android debug. GPS qua RTDB giữa hai máy, push đích danh, index thông báo, Performance Console và số liệu release còn chờ. [Ảnh minh chứng Android](../report-screenshots/README.md) · [Ghi chú kiểm tra Firebase](BACKEND-FIREBASE-SETUP.md)
 
 ### 11.3 Ma trận kiểm thử cho báo cáo
+
+Số liệu từ log SDK debug ARM64 trên RMX3563, Wi-Fi cho Firebase và USB reverse cho REST/Metro ngày 07/12/2026.
+
+| Trace | Số mẫu | Trung vị | Khoảng |
+|---|---:|---:|---:|
+| booking_list_fetch | 29 | 64,200 ms | 28,192–437,149 ms |
+| booking_projection_refresh | 6 | 73,433 ms | 65,869–102,353 ms |
+| location_to_render | 3 | 0,961 ms | 0,801–4,201 ms |
+
+Đây là thời lượng trace SDK. Counter capture_to_frame_ms, tổng hợp Firebase Console và presence_publish chưa có kết quả nghiệm thu. [Log gốc](../report-screenshots/60-qa-perf-native-log.txt)
+
 
 | Mã | Tình huống | Kết quả mong đợi | Bằng chứng cần ghi |
 |---|---|---|---|
@@ -582,12 +598,12 @@ Mẫu câu ghi kết quả: “Trên [thiết bị] chạy [build], nhóm lặp 
 | Booking, waitlist, lịch | Đã chạy luồng đặt và duyệt booking demo, có ảnh trước và sau xác nhận. Có UI và wrapper REST cho waitlist và lịch bận | Đo cạnh tranh slot, notice period và luồng offer của waitlist |
 | Chat | Client STOMP, tải bù, retry, typing/read, đóng phòng | Chạy hai thiết bị, kiểm tra sau mất mạng và đo độ trễ |
 | Campus map và GPS | Map 3D/2D, permission, thuật toán lọc/smoothing, ước lượng tầng | Đo thực địa Block 8–11, ước lượng indoor, đánh giá hiệu năng trên thiết bị mục tiêu |
-| Chia sẻ vị trí | Android đã có phiên Firebase. Backend ghi được `/activeBookings`; rules RTDB đã thử trên cloud và emulator. Mobile vẫn dùng transport mô phỏng | Nối SDK Database và `onDisconnect`, rồi thử chia sẻ giữa hai máy trong khung giờ thật |
-| Firebase projection/push | Firestore và RTDB đã nhận dữ liệu demo từ backend. FCM đạt kiểm tra `validate_only` | Nối listener Firestore, nhận và mở push trên Android, thêm trace Performance |
+| Chia sẻ vị trí | Android đã có phiên Firebase. Backend ghi được `/activeBookings`; rules RTDB đã thử trên cloud và emulator. Mobile dùng SDK RTDB và onDisconnect | Thử chia sẻ giữa hai máy trong khung giờ thật |
+| Firebase projection/push | Firestore và RTDB đã nhận dữ liệu demo từ backend. FCM đạt kiểm tra `validate_only` | Listener booking đã nghiệm thu. Còn index thông báo, push thiết bị và Performance Console |
 | Nhập thời khóa biểu | Đã thay kế hoạch camera/ML Kit bằng PDF text, có parser và kiểm thử | Test native với nhiều file dạng thực tế, ghi giới hạn bố cục và PDF ảnh |
-| Hai tính năng AI | Đã có mã khởi tạo Gemini, nút tóm tắt chưa gọi model. PDF là parser theo quy tắc | Xác nhận tiêu chí của môn, hoàn thiện tính năng AI và đánh giá trên dữ liệu thử |
+| Hai tính năng AI | Hai luồng Gemini đã chạy, sửa và lưu bằng REST | Mở rộng tập đánh giá, sửa lỗi PDF thiếu giờ và lịch theo ngày |
 | Admin Campus Activity | Route placeholder | Hoàn thiện thống kê tổng hợp nếu đưa vào phạm vi bàn giao |
-| Cache offline và performance | Cache React Query trong bộ nhớ, FlashList, cache tile ảnh. Trace Firebase chưa có bằng chứng | Chứng minh offline persistence riêng nếu làm, điền số liệu pin, trace, mạng và cỡ dữ liệu |
+| Cache offline và performance | Cache React Query trong bộ nhớ, FlashList, cache tile ảnh. Ba trace Firebase có log SDK Android | Chứng minh offline persistence riêng nếu làm, điền số liệu pin, trace, mạng và cỡ dữ liệu |
 
 `MOBILE-PLAN.md` mô tả mục tiêu, `CHECKLIST.md` theo dõi task, còn `SCREENS-FIREBASE.md` ghi đặc tả màn hình và cách tích hợp. Khi có điểm lệch với mã, dùng mô tả có phiên bản và dẫn đường dẫn minh chứng. Ví dụ route `ScheduleScan` vẫn giữ tên cũ sau khi chuyển nguồn dữ liệu sang PDF trong commit `2e0b940`. [Kế hoạch mobile](../MOBILE-PLAN.md) · [Checklist mobile](../CHECKLIST.md) · [Danh mục màn hình và Firebase](../SCREENS-FIREBASE.md)
 
@@ -626,13 +642,13 @@ Chụp bổ sung màn rà soát PDF, biên bản, GPS hai máy và ảnh số li
 1. Giới thiệu bài toán và đăng nhập hai tài khoản thử, lần lượt hiển thị home sinh viên và hàng đợi giảng viên.
 2. Chọn giảng viên, kiểm tra slot và gửi yêu cầu. Đổi thiết bị hoặc cửa sổ sang giảng viên để xác nhận.
 3. Mở timeline, gửi tin nhắn và làm tín hiệu đã đọc. Nếu đã chạy thử phục hồi kết nối, dùng kịch bản ngắn để hiện tin bù.
-4. Mở map, chọn block/phòng và giải thích khác biệt giữa phòng đích, vị trí GPS và ước lượng tầng. Trình bày trạng thái consent hoặc dữ liệu stub với chú thích đúng nguồn.
-5. Chọn PDF AAO mẫu, sửa một dòng rồi lưu. Mở lịch bận và cho thấy vì sao một khoảng giờ đã có lớp ảnh hưởng đặt lịch.
+4. Mở map, chọn block/phòng và giải thích khác biệt giữa phòng đích, vị trí GPS và ước lượng tầng. Trình bày consent và nguồn tầng. Mở cutaway, chọn tầng rồi đối chiếu phòng đích.
+5. Chọn ảnh lịch AAO qua OCR Gemini, đối chiếu thứ và ngày, sửa một dòng rồi lưu bằng Gộp thêm. Mở lịch bận và cho thấy vì sao một khoảng giờ đã có lớp ảnh hưởng đặt lịch.
 6. Mở biên bản và ghi kết quả buổi gặp khi dữ liệu demo thỏa điều kiện thời gian. Chốt bằng bảng kết quả kiểm thử, mục tiêu đo và phần Firebase/AI ở đúng trạng thái bàn giao.
 
-### 13.4 Khung 12 slide
+### 13.4 Bộ thuyết trình 15 slide
 
-1. Tên đề tài, thành viên, môn. 2. Bài toán. 3. Tác nhân và phạm vi. 4. Kiến trúc hệ thống. 5. Dữ liệu và chống trùng slot. 6. Luồng đặt/duyệt. 7. Chat và reconnect. 8. Bản đồ, GPS và quyền riêng tư. 9. PDF và trạng thái AI. 10. Demo. 11. Kết quả kiểm thử/đo. 12. Hạn chế và hướng phát triển. Khi có đề gốc và tiêu chí chấm, ánh xạ từng slide vào mục tương ứng.
+Bộ HTML gồm giới thiệu, bài toán, tác nhân, kiến trúc, booking, chat, bản đồ, nhập lịch, Firebase, kiểm thử, AI, Performance, demo, kết luận và tài liệu tham khảo. Đối chiếu đủ tám nội dung của đề gồm giới thiệu, công nghệ, kiến trúc, tính năng, tối ưu hiệu năng, kết quả, hướng phát triển và tài liệu tham khảo.
 
 ### 13.5 Câu hỏi thường gặp khi bảo vệ
 
@@ -647,7 +663,7 @@ Chụp bổ sung màn rà soát PDF, biên bản, GPS hai máy và ảnh số li
 | Test rules có chứng minh hai máy thấy nhau? | Rules test chứng minh các trường hợp quyền và payload trong emulator. Luồng hai máy cần Auth, transport, backend node và ứng dụng thật |
 | Vì sao test tự động đạt mà vẫn cần thử Android? | Jest có mock native, mạng và vị trí. Thiết bị thật kiểm bridge PDF, permission, GPS, cảm biến, GL và cấu hình Firebase |
 | Đo app nhanh bằng cách nào? | Tách thời gian mạng, xử lý local và render. Cố định môi trường, thu nhiều mẫu, ghi p50/p95 và điều kiện cache |
-| Gemini lưu nội dung như thế nào? | Thiết kế giữ bản tóm tắt ở dạng nháp cho giảng viên duyệt rồi mới gọi API biên bản. Màn hiện tại chỉ có ghi chú thủ công |
+| Gemini lưu nội dung như thế nào? | Thiết kế giữ bản tóm tắt ở dạng nháp cho giảng viên duyệt rồi mới gọi API biên bản. Đã xác minh bản nháp, thao tác áp dụng và lưu REST trên booking đã hoàn thành |
 
 ## 14. Nguồn nội bộ nên trích dẫn
 
