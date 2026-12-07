@@ -225,7 +225,7 @@ describe('LiveMeetingScreen', () => {
     expect(transport.calls.remove).toEqual(['bk1']);
   });
 
-  it('peer in the destination room reads "tại phòng"', async () => {
+  it('peer on the estimated destination floor shows the floor source', async () => {
     mockOffice = {
       id: 'r1',
       buildingCode: 'B11',
@@ -247,7 +247,7 @@ describe('LiveMeetingScreen', () => {
         updatedAt: Date.now(),
       });
     });
-    expect(texts(r)).toContain('tại phòng 306.B11');
+    expect(texts(r)).toContain('B11 · tầng 3 (ước lượng)');
     await act(async () => r.unmount());
   });
 

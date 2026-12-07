@@ -76,10 +76,14 @@ describe('peer display', () => {
   });
 
   const target = { blockCode: 'B11', floor: 3, label: '306.B11' };
-  it('at the destination block and floor reads "tại phòng"', () => {
-    const where = { building: 'B11', floor: 3, floorSource: 'baro' as const };
+  it('requires a room source before displaying arrival at the destination', () => {
+    const where = { building: 'B11', floor: 3, floorSource: 'room' as const };
     expect(isAtRoom(where, target)).toBe(true);
     expect(peerLocationText(where, target)).toBe('tại phòng 306.B11');
+    expect(isAtRoom({ ...where, floorSource: 'baro' }, target)).toBe(false);
+    expect(peerLocationText({ ...where, floorSource: 'baro' }, target)).toBe(
+      'B11 · tầng 3 (ước lượng)',
+    );
   });
 
   it('elsewhere falls back to block + floor with the source', () => {

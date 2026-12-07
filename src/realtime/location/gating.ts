@@ -6,6 +6,7 @@ import { formatVnTime } from '../../api/time';
 import { locationLabel } from '../../campus/geo';
 import {
   OUTSIDE_BUILDING,
+  type LiveFloorSource,
   type LiveLocationPayload,
   type PeerLocation,
 } from './types';
@@ -96,13 +97,14 @@ export type RoomTargetLike = {
   label: string;
 };
 
-/** Inside the destination block, on the destination floor. */
+/** Confirmed by the room source, with a matching block and floor. */
 export function isAtRoom(
-  where: { building: string; floor?: number | null },
+  where: { building: string; floor?: number | null; floorSource?: LiveFloorSource | null },
   target: RoomTargetLike | null | undefined,
 ): boolean {
   return (
     !!target &&
+    where.floorSource === 'room' &&
     target.blockCode != null &&
     target.floor != null &&
     !!target.label &&
@@ -111,7 +113,7 @@ export function isAtRoom(
   );
 }
 
-/** STYLE-MOCHY 8.10 label: "tại phòng 306.B11" / "B11 · tầng 2 (ước lượng)". */
+/** STYLE-MOCHY 8.10 label: room confirmation or block with an estimated/manual floor. */
 export function peerLocationText(
   where: {
     building: string;

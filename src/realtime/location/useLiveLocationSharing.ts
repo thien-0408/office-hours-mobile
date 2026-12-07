@@ -7,12 +7,14 @@ import { useCampusLocation } from '../../campus/location/useCampusLocation';
 import { useFloorEstimate } from '../../campus/location/useFloorEstimate';
 import { sharingGate, type GateResult } from './gating';
 import { createLivePublisher } from './publisher';
+import { createRtdbTransport } from './rtdbTransport';
 import { getLiveLocationTransport } from './transport';
 import type { LiveFloorSource, PeerLocations } from './types';
 
 export type UseLiveLocationSharingOptions = {
   /** My uid (booking.studentId or lecturerId); filtered out of `peers`. */
   myUid: string | null;
+  firebaseUserId?: string | null;
   /** The in-screen "Chia sẻ vị trí" switch. */
   userEnabled: boolean;
   /** Current time; re-evaluates the window. Pass a ticking value (useNow). */
@@ -23,11 +25,14 @@ export type UseLiveLocationSharingResult = {
   gate: GateResult;
   /** My filtered fix (null while off or still waiting). */
   fix: LocationFix | null;
+  fixReceivedAt: number | null;
   floor: number | null;
   floorSource: LiveFloorSource | null;
+  setManualFloor: (floor: number | null) => void;
   locationStatus: ReturnType<typeof useCampusLocation>['status'];
   /** The other participants' locations; empty unless I am sharing too (mutual opt-in). */
   peers: PeerLocations;
+  transportAvailable: boolean;
 };
 
 /**
@@ -38,7 +43,7 @@ export type UseLiveLocationSharingResult = {
  */
 export function useLiveLocationSharing(
   booking: Pick<Booking, 'id' | 'startAt' | 'endAt'> | null | undefined,
-  { myUid, userEnabled, now }: UseLiveLocationSharingOptions,
+  { myUid, firebaseUserId, userEnabled, now }: UseLiveLocationSharingOptions,
 ): UseLiveLocationSharingResult {
   const consentGranted = useLocationConsent().status === 'granted';
   const gate = sharingGate({ consentGranted, booking, now, userEnabled });
@@ -54,7 +59,9 @@ export function useLiveLocationSharing(
     );
     return () => sub?.remove();
   }, []);
-  const allowed = gate.allowed && foreground;
+  const transportAvailable =
+    firebaseUserId === undefined || (firebaseUserId !== null && firebaseUserId === myUid);
+  const allowed = gate.allowed && foreground && transportAvailable;
   const bookingId = booking?.id ?? null;
 
   const publisherRef = useRef<ReturnType<typeof createLivePublisher> | null>(
@@ -88,7 +95,9 @@ export function useLiveLocationSharing(
     if (!allowed || !bookingId) {
       return undefined;
     }
-    const transport = getLiveLocationTransport();
+    const transport = firebaseUserId
+      ? createRtdbTransport(firebaseUserId)
+      : getLiveLocationTransport();
     const publisher = createLivePublisher(transport, bookingId);
     publisherRef.current = publisher;
     const unsubscribe = transport.subscribe(bookingId, setAllPeers);
@@ -100,7 +109,7 @@ export function useLiveLocationSharing(
       }
       setAllPeers({});
     };
-  }, [allowed, bookingId]);
+  }, [allowed, bookingId, firebaseUserId]);
 
   const peers: PeerLocations = {};
   if (allowed) {
@@ -114,9 +123,12 @@ export function useLiveLocationSharing(
   return {
     gate,
     fix: allowed ? loc.fix : null,
+    fixReceivedAt: allowed ? loc.fixReceivedAt : null,
     floor: floorEst.floor,
     floorSource: floorEst.source,
+    setManualFloor: floorEst.setManualFloor,
     locationStatus: loc.status,
     peers,
+    transportAvailable,
   };
 }

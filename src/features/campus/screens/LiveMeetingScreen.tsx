@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import {
   useFocusEffect,
+  useIsFocused,
   useNavigation,
   useRoute,
   type NavigationProp,
@@ -19,6 +20,7 @@ import { CampusMapView } from '../../../campus/map/CampusMapView';
 import type { MapMarker } from '../../../campus/map/CampusScene';
 import { resolveRoomTarget } from '../../../campus/map/mapMath';
 import { LocationSourceLabel } from '../../../campus/map/components/LocationSourceLabel';
+import { LocationFloorSelector } from '../../../campus/map/components/LocationFloorSelector';
 import { AppText, Avatar, Button, IconButton, Seg } from '../../../components';
 import { Glass, useGlass } from '../../../components/motion';
 import { useAppSession } from '../../../navigation/devSession';
@@ -48,7 +50,8 @@ export function LiveMeetingScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const { bookingId } = useRoute<Route>().params;
   const insets = useSafeAreaInsets();
-  const { role } = useAppSession();
+  const { role, firebaseUserId } = useAppSession();
+  const focused = useIsFocused();
   const now = useNow(1000);
 
   // STYLE-MOCHY 4.1: no Glass blur over the GL canvas; force `solid` while focused.
@@ -92,13 +95,17 @@ export function LiveMeetingScreen() {
     : null;
 
   const [userEnabled, setUserEnabled] = useState(false);
-  const live = useLiveLocationSharing(booking, {
-    myUid: me?.id ?? null,
-    userEnabled,
-    now,
-  });
-  const { gate } = live;
-  const sharing = gate.allowed;
+  const live = useLiveLocationSharing(
+    booking?.status === 'CONFIRMED' && !booking.meetingUrl ? booking : null,
+    {
+      myUid: me?.id ?? null,
+      firebaseUserId,
+      userEnabled: userEnabled && focused,
+      now,
+    },
+  );
+  const { gate, transportAvailable } = live;
+  const sharing = gate.allowed && transportAvailable;
 
   const [focus, setFocus] = useState<{ x: number; z: number } | null>(null);
   useEffect(() => {
@@ -118,13 +125,14 @@ export function LiveMeetingScreen() {
         z: live.fix.z,
         acc: live.fix.acc,
         floor: live.floor,
+        capturedAt: live.fixReceivedAt,
       });
     }
     for (const [uid, p] of Object.entries(live.peers)) {
       out.push({ id: uid, x: p.x, z: p.z, acc: p.acc, floor: p.floor });
     }
     return out;
-  }, [live.fix, live.floor, live.peers]);
+  }, [live.fix, live.fixReceivedAt, live.floor, live.peers]);
 
   const myWhere = live.fix
     ? {
@@ -201,7 +209,9 @@ export function LiveMeetingScreen() {
                 .join(' · ')}
             </AppText>
 
-            {gate.reason === 'no-consent' ? (
+            {!transportAvailable ? (
+              <AppText variant="sm">Chưa có phiên Firebase để chia sẻ vị trí.</AppText>
+            ) : gate.reason === 'no-consent' ? (
               <View style={styles.block}>
                 <AppText variant="sm">
                   Bạn chưa đồng ý chia sẻ vị trí. Vị trí chỉ được gửi cho người
@@ -242,6 +252,11 @@ export function LiveMeetingScreen() {
                       }
                       meta={null}
                       fallback="Đang tìm vị trí…"
+                    />
+                    <LocationFloorSelector
+                      blockCode={live.fix?.block}
+                      manualFloor={live.floorSource === 'manual' ? live.floor : null}
+                      onChange={live.setManualFloor}
                     />
                     <Row
                       id={other.id}
