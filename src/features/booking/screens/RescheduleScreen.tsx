@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
-import * as Haptics from 'expo-haptics';
 import type { BookableSlot } from '../../../api/domainTypes';
 import {
   useBooking,
@@ -12,7 +11,7 @@ import {
 } from '../../../api/hooks';
 import { formatVnDayTime } from '../../../api/time';
 import { AppText, Button, StatusPill } from '../../../components';
-import { Skeleton } from '../../../components/motion';
+import { haptic, Skeleton } from '../../../components/motion';
 import type {
   ScreenParams,
   StudentStackParamList,
@@ -53,9 +52,7 @@ export function RescheduleScreen() {
       { id: bookingId, newSlotId: picked.id },
       {
         onSuccess: next => {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-            () => {},
-          );
+          haptic.success();
           navigation.replace('BookingDetail', { bookingId: next.id });
         },
         onError: e => setError(rescheduleErrorUi(e)),

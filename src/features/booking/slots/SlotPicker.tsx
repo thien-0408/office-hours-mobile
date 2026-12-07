@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
 import type { BookableSlot } from '../../../api/domainTypes';
 import { useLecturerSlots } from '../../../api/hooks';
 import { Button } from '../../../components';
-import { Skeleton } from '../../../components/motion';
+import { haptic, Skeleton } from '../../../components/motion';
 import { colors, fonts, ls } from '../../../theme';
 import { SlotGrid } from './SlotGrid';
 import {
@@ -66,7 +65,7 @@ export function SlotPicker({
   const hasConflict = items.some(i => i.state === 'conflict');
 
   const handleSelect = (slot: BookableSlot, state: SlotState) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    haptic.light();
     onSelect(slot, state);
   };
 

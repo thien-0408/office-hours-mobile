@@ -3,10 +3,10 @@
  */
 
 import React from 'react';
-import { Alert } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProfileScreen } from '../src/features/profile/screens/ProfileScreen';
+import { SettingsScreen } from '../src/features/profile/screens/SettingsScreen';
 
 const mockSignOut = jest.fn(() => Promise.resolve());
 
@@ -57,13 +57,24 @@ jest.mock('../src/components/motion', () => {
       children: React.ReactNode;
     }) => <View>{loading ? skeleton : children}</View>,
     Skeleton: () => null,
+    Sheet: ({
+      visible,
+      children,
+    }: {
+      visible: boolean;
+      children: React.ReactNode;
+    }) => (visible ? <View>{children}</View> : null),
+    useGlass: () => ({ quality: 'auto', setQuality: jest.fn() }),
     useTabBarSpace: () => 0,
   };
 });
 
-describe('ProfileScreen sign-out row', () => {
-  it('renders and signs out only after the alert is confirmed', async () => {
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+describe.each([
+  ['profile', ProfileScreen],
+  ['settings', SettingsScreen],
+] as const)('%s sign-out row', (screen, Screen) => {
+  it('keeps the session on cancel and signs out only on confirmation', async () => {
+    mockSignOut.mockClear();
     let r!: ReactTestRenderer.ReactTestRenderer;
     await act(() => {
       r = ReactTestRenderer.create(
@@ -73,26 +84,34 @@ describe('ProfileScreen sign-out row', () => {
             insets: { top: 0, left: 0, right: 0, bottom: 0 },
           }}
         >
-          <ProfileScreen />
+          <Screen />
         </SafeAreaProvider>,
       );
     });
 
-    const row = r.root.find(
-      n => n.props.testID === 'profile-sign-out' && !!n.props.onPress,
-    );
+    const press = (testID: string) =>
+      r.root
+        .find(n => n.props.testID === testID && !!n.props.onPress)
+        .props.onPress();
+
     await act(() => {
-      row.props.onPress();
+      press(`${screen}-sign-out`);
     });
-    expect(alertSpy).toHaveBeenCalledTimes(1);
     expect(mockSignOut).not.toHaveBeenCalled();
 
-    const buttons = alertSpy.mock.calls[0][2] ?? [];
-    const confirm = buttons.find(b => b.style === 'destructive');
     await act(() => {
-      confirm?.onPress?.();
+      press('sign-out-cancel');
+    });
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(r.root.findAllByProps({ testID: 'sign-out-confirm' })).toHaveLength(0);
+
+    await act(() => {
+      press(`${screen}-sign-out`);
+    });
+    await act(async () => {
+      await press('sign-out-confirm');
     });
     expect(mockSignOut).toHaveBeenCalledTimes(1);
-    alertSpy.mockRestore();
+    expect(r.root.findAllByProps({ testID: 'sign-out-confirm' })).toHaveLength(0);
   });
 });

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
@@ -20,7 +19,6 @@ import type { UpdateProfilePayload, UserProfile } from '../../../api/types';
 import { ApiError } from '../../../api/errors';
 import { errorText, fieldErrorMap } from '../../../api/errorText';
 import { useSession } from '../../auth/session';
-import { useAppSession } from '../../../navigation/devSession';
 import {
   Avatar,
   Button,
@@ -38,6 +36,7 @@ import {
 import { colors, fonts, radius, space, text } from '../../../theme';
 import { ProfileGroup, SectionLabel } from '../components/ProfileGroup';
 import { ProfileRow } from '../components/ProfileRow';
+import { SignOutSheet } from '../components/SignOutSheet';
 import { formatRole, validateProfileUpdate } from '../profileLogic';
 
 export function ProfileScreen() {
@@ -47,20 +46,7 @@ export function ProfileScreen() {
   const deptLabel = useDepartmentLabel();
   const queryClient = useQueryClient();
   const { reloadUser } = useSession();
-  const { signOut } = useAppSession();
-
-  const handleSignOut = () => {
-    Alert.alert('Đăng xuất', 'Bạn có chắc muốn đăng xuất khỏi OfficeHours?', [
-      { text: 'Hủy', style: 'cancel' },
-      {
-        text: 'Đăng xuất',
-        style: 'destructive',
-        onPress: () => {
-          signOut().catch(() => undefined);
-        },
-      },
-    ]);
-  };
+  const [signOutOpen, setSignOutOpen] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [fullName, setFullName] = useState('');
@@ -339,7 +325,7 @@ export function ProfileScreen() {
                   testID="profile-sign-out"
                   label="Đăng xuất"
                   danger
-                  onPress={handleSignOut}
+                  onPress={() => setSignOutOpen(true)}
                 />
               </ProfileGroup>
             </ScrollView>
@@ -347,6 +333,7 @@ export function ProfileScreen() {
         </Loadable>
       </BlurTarget>
       </KeyboardAvoidingView>
+      <SignOutSheet visible={signOutOpen} onClose={() => setSignOutOpen(false)} />
     </SafeAreaView>
   );
 }

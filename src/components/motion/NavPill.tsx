@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -110,9 +110,10 @@ function TabVisual({
   });
   const icon = useAnimatedStyle(() => {
     const a = Math.max(0, 1 - Math.abs(index - pos.value));
+    const p = pressed.value === index ? pressProgress.value : 0;
     return {
       opacity:
-        iconOpacity.normal + (iconOpacity.active - iconOpacity.normal) * a,
+        iconOpacity.normal + (iconOpacity.active - iconOpacity.normal) * Math.max(a, p),
     };
   });
   const labelStyle = useAnimatedStyle(() => {
@@ -161,12 +162,19 @@ export function NavPill({ state, descriptors, navigation }: BottomTabBarProps) {
   const pillWidth = width - 2 * SIDE;
   const count = state.routes.length;
   const pos = useSharedValue(state.index);
+  const visualIndex = useRef(state.index);
   const pressed = useSharedValue(-1);
   const pressProgress = useSharedValue(0);
 
+  const moveIndicator = useCallback((index: number) => {
+    if (visualIndex.current === index) return;
+    visualIndex.current = index;
+    pos.value = withSpring(index, springs.indicator);
+  }, [pos]);
+
   useEffect(() => {
-    pos.value = withSpring(state.index, springs.indicator);
-  }, [pos, state.index]);
+    moveIndicator(state.index);
+  }, [moveIndicator, state.index]);
 
   const highlight = useAnimatedStyle(() => {
     const g = navPillTabX(0, pos.value, count, pillWidth);
@@ -211,8 +219,9 @@ export function NavPill({ state, descriptors, navigation }: BottomTabBarProps) {
             canPreventDefault: true,
           });
           if (!focused && !event.defaultPrevented) {
-            haptic.selection();
+            moveIndicator(index);
             navigation.navigate(route.name, route.params);
+            haptic.selection();
           }
         };
         return (
@@ -225,7 +234,7 @@ export function NavPill({ state, descriptors, navigation }: BottomTabBarProps) {
             onPress={onPress}
             onPressIn={() => {
               pressed.value = index;
-              pressProgress.value = withSpring(1, springs.press);
+              pressProgress.value = 1;
             }}
             onPressOut={() => {
               pressProgress.value = withSpring(0, springs.release);

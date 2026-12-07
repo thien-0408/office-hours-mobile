@@ -80,7 +80,7 @@ export function StudentDashboard() {
   const next = nextConfirmed(upcoming.data ?? [], now);
 
   return (
-    <SafeAreaView edges={['top']} style={styles.root}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.root}>
       <BlurTarget active={focused} style={styles.flex}>
         <Glow tone="indigo" position="tl" />
         <ScrollView

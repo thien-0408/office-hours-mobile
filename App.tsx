@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import {
 } from '@expo-google-fonts/inter';
 import { queryClient } from './src/api/queryClient';
 import { GlassProvider, SheetRecede } from './src/components/motion';
+import { loadHapticPreference } from './src/components/motion/haptics';
 import { SessionProvider } from './src/features/auth/session/SessionProvider';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { colors } from './src/theme';
@@ -22,6 +24,9 @@ const navTheme = {
 };
 
 function App() {
+  useEffect(() => {
+    loadHapticPreference();
+  }, []);
   const [fontsLoaded] = useFonts({
     Inter_500Medium,
     Inter_600SemiBold,

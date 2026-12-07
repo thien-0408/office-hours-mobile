@@ -39,14 +39,10 @@ export const MODAL_SCREENS: ReadonlySet<string> = new Set([
   'LocationConsent',
 ]);
 
-/** Tabs: short crossfade instead of a hard cut. */
+/** The pill animates the selection without compositing two tab scenes. */
 export const tabScreenOptions: BottomTabNavigationOptions = {
   headerShown: false,
-  animation: 'fade',
-  transitionSpec: {
-    animation: 'timing',
-    config: { duration: motion.tabFade },
-  },
+  animation: 'none',
   sceneStyle: { backgroundColor: 'transparent' },
 };
 

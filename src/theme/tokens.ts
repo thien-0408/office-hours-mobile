@@ -123,8 +123,6 @@ export const motion = {
   screen: 320,
   /** Modal-like screens (fade_from_bottom). */
   modal: 300,
-  /** Tab crossfade. */
-  tabFade: 180,
   /**
    * Reveal: items that mount together take turns `stagger` ms apart, at
    * most `staggerMax` steps, then fade + rise `revealOffsetY` dp.

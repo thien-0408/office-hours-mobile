@@ -17,6 +17,7 @@ export interface ToggleProps {
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  hapticFeedback?: boolean;
 }
 
 const TRACK_WIDTH = 50;
@@ -32,6 +33,7 @@ export function Toggle({
   accessibilityLabel = 'Công tắc',
   style,
   testID,
+  hapticFeedback = true,
 }: ToggleProps) {
   const translateX = useSharedValue(value ? TRAVEL_DISTANCE : 0);
 
@@ -67,7 +69,9 @@ export function Toggle({
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
       onPress={() => {
-        haptic.selection();
+        if (hapticFeedback) {
+          haptic.selection();
+        }
         onValueChange(!value);
       }}
       style={[styles.container, disabled && styles.disabled, style]}

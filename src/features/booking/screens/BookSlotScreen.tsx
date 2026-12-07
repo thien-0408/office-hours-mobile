@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
-import * as Haptics from 'expo-haptics';
 import type { BookableSlot } from '../../../api/domainTypes';
 import {
   useCreateBooking,
@@ -19,7 +18,7 @@ import {
   Field,
   StatusPill,
 } from '../../../components';
-import { Skeleton } from '../../../components/motion';
+import { haptic, Skeleton } from '../../../components/motion';
 import type {
   ScreenParams,
   StudentStackParamList,
@@ -82,9 +81,7 @@ export function BookSlotScreen() {
       { slotId, topic: topic.trim() },
       {
         onSuccess: booking => {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-            () => {},
-          );
+          haptic.success();
           // replace: back from the booking goes to the lecturer, not to this sheet
           navigation.replace('BookingDetail', { bookingId: booking.id });
         },
@@ -112,7 +109,7 @@ export function BookSlotScreen() {
   };
 
   const pickOther = (s: BookableSlot) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    haptic.light();
     setError(null);
     setJoinMessage(null);
     navigation.setParams({ lecturerId, slotId: s.id });

@@ -15,11 +15,12 @@ import type {
 } from '../../../api/types';
 import { getLocale, setLocale } from '../../../api/client';
 import { useGlass, type GlassQuality } from '../../../components/motion';
-import { useAppSession } from '../../../navigation/devSession';
+import { setHapticPreference, useHapticPreference } from '../../../components/motion/haptics';
 import { Button, Field, Seg, TopNav } from '../../../components';
 import { colors, fonts, radius, space } from '../../../theme';
 import { ProfileGroup, SectionLabel } from '../components/ProfileGroup';
 import { ProfileRow } from '../components/ProfileRow';
+import { SignOutSheet } from '../components/SignOutSheet';
 import { Toggle } from '../components/Toggle';
 import { useLocationConsent } from '../../../campus/consent';
 import {
@@ -43,8 +44,18 @@ const GLASS_OPTIONS = [
 export function SettingsScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const queryClient = useQueryClient();
-  const { signOut } = useAppSession();
+  const [signOutOpen, setSignOutOpen] = useState(false);
   const { quality, setQuality } = useGlass();
+  const hapticPreference = useHapticPreference();
+  const [hapticError, setHapticError] = useState(false);
+  const onHapticChange = async (next: boolean) => {
+    setHapticError(false);
+    try {
+      await setHapticPreference(next);
+    } catch {
+      setHapticError(true);
+    }
+  };
 
   const [currentLocale, setCurrentLocale] = useState<Locale>(getLocale());
   const locationConsent = useLocationConsent();
@@ -182,14 +193,6 @@ export function SettingsScreen() {
     }
   };
 
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-    } catch {
-      // noop
-    }
-  };
-
   return (
     <SafeAreaView edges={['top']} style={styles.safeRoot}>
       <TopNav title="Cài đặt" onBack={() => navigation.goBack()} />
@@ -262,6 +265,29 @@ export function SettingsScreen() {
             style={styles.mt8}
           />
         </View>
+
+        <SectionLabel title="Tương tác" />
+        <ProfileGroup>
+          <ProfileRow
+            label="Phản hồi rung"
+            description="Rung nhẹ khi chạm hoặc khi thao tác hoàn tất"
+            trailing={
+              <Toggle
+                value={hapticPreference ?? true}
+                onValueChange={onHapticChange}
+                disabled={hapticPreference === null}
+                hapticFeedback={false}
+                accessibilityLabel="Phản hồi rung"
+                testID="haptic-feedback-toggle"
+              />
+            }
+          />
+        </ProfileGroup>
+        {hapticError ? (
+          <Text style={styles.prefErrorText} accessibilityRole="alert">
+            Không lưu được tùy chọn rung. Hãy thử lại.
+          </Text>
+        ) : null}
 
         {/* 4. Tài khoản (Đổi mật khẩu + Đăng xuất) */}
         <SectionLabel title="Tài khoản" />
@@ -346,11 +372,13 @@ export function SettingsScreen() {
             divider
             danger
             label="Đăng xuất"
-            onPress={handleSignOut}
+            onPress={() => setSignOutOpen(true)}
+            testID="settings-sign-out"
             accessibilityLabel="Đăng xuất tài khoản"
           />
         </ProfileGroup>
       </ScrollView>
+      <SignOutSheet visible={signOutOpen} onClose={() => setSignOutOpen(false)} />
     </SafeAreaView>
   );
 }
