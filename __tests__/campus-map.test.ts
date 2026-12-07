@@ -28,6 +28,7 @@ import {
   roomsOnFloor,
 } from '../src/campus/map/components/FloorPlan';
 import { labelBorderStyle } from '../src/campus/map/components/LocationSourceLabel';
+import { getFloorLayout } from '../src/campus/map/floorLayouts';
 
 const SQUARE_CW: [number, number][] = [
   [0, 0],
@@ -38,6 +39,28 @@ const SQUARE_CW: [number, number][] = [
 ];
 
 const bounds = boundsOf(campus.boundary);
+
+it('uses the B11 floor 2 drawing proportions and a separate circulation core', () => {
+  const layout = getFloorLayout('B11', 2);
+  expect(layout?.rooms).toHaveLength(11);
+  expect(layout?.rooms.find(room => room.code === '202.B11')).toMatchObject({ width: 54, depth: 8.5 });
+  expect(layout?.rooms.find(room => room.code === '201.B11')).toMatchObject({ width: 9, depth: 11 });
+  expect(layout?.core.some(area => area.code === 'Thang máy')).toBe(true);
+  expect(getFloorLayout('B9', 2)).toBeNull();
+});
+
+it('has the B10 directory on all four floors with capacities where specified', () => {
+  expect([1, 2, 3, 4].map(floor => roomsOnFloor(campus.rooms, 'B10', floor).length))
+    .toEqual([6, 18, 24, 24]);
+  expect(campus.rooms.find(room => room.code === '203.B10')?.capacity).toBe(100);
+});
+
+it('picks an elevated storey outside the projection of the original block', () => {
+  const block: Block = { code: 'B11', name: 'Block 11', outline: SQUARE_CW, floors: 4, estimated: false };
+  const ray = { origin: [-25, 60, -5] as [number, number, number], dir: [1, -1, 0] as [number, number, number] };
+  expect(pickBlock(ray, [block], 4)).toBeNull();
+  expect(pickBlock(ray, [block], 4, block.code)).toBe(block);
+});
 const cam = (over: Partial<CameraState> = {}): CameraState => ({
   x: 0,
   z: 0,

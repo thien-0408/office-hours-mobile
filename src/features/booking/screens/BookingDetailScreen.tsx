@@ -154,6 +154,17 @@ export function BookingDetailScreen() {
         {booking.meetingUrl && booking.status === 'CONFIRMED' ? (
           <MeetingLinkButton url={booking.meetingUrl} />
         ) : null}
+        {booking.status === 'CONFIRMED' && !booking.meetingUrl ? (
+          room ? (
+            <Button
+              variant="ghost"
+              title="Đến phòng hẹn"
+              onPress={() => go('CampusMap', { roomId: room.id })}
+            />
+          ) : lecturerQ.isSuccess ? (
+            <AppText variant="sm">Giảng viên chưa cập nhật phòng hẹn.</AppText>
+          ) : null
+        ) : null}
         {booking.status === 'CONFIRMED' || booking.status === 'PENDING' ? (
           <AddToCalendarButton booking={booking} />
         ) : null}

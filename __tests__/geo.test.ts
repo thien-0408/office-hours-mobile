@@ -560,8 +560,8 @@ describe('geo.ts — EIU Campus GPS & Geometry', () => {
       }
     });
 
-    it('has 150 rooms loaded from eiu-rooms.json', () => {
-      expect(campus.rooms.length).toBe(150);
+    it('loads unique room codes from the campus directory', () => {
+      expect(new Set(campus.rooms.map(room => room.code)).size).toBe(campus.rooms.length);
       const room306 = campus.rooms.find(r => r.code === '306.B11');
       expect(room306).toBeDefined();
       expect(room306?.building).toBe('B11');

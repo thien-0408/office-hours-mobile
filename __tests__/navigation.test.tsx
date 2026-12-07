@@ -46,11 +46,18 @@ test('screens are numbered 0..27 exactly once and all have a component', () => {
   ALL.forEach(n => expect(SCREEN_COMPONENTS[n]).toBeDefined());
 });
 
-test.each(ROLES)('%s registers each of its screens exactly once', role => {
-  const screens = screensForRole(role);
-  expect(new Set(screens).size).toBe(screens.length);
+test.each(ROLES)('%s registers unique routes in each navigator', role => {
+  const stackNames = ROLE_SPECS[role].stack;
+  expect(new Set(stackNames).size).toBe(stackNames.length);
   const tabNames = ROLE_SPECS[role].tabs.map(t => t.name);
   expect(new Set(tabNames).size).toBe(tabNames.length);
+});
+
+test('booking navigation can push a map while preserving the campus tab', () => {
+  for (const role of ['STUDENT', 'LECTURER'] as const) {
+    expect(ROLE_SPECS[role].stack).toContain('CampusMap');
+    expect(resolveTarget(role, 'CampusMap')).toEqual({ kind: 'tab', tab: 'Map' });
+  }
 });
 
 test('every screen belongs to auth or at least one role', () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StatusBar, StyleSheet, Text, View } from 'react-native';
 import {
   useFocusEffect,
   useIsFocused,
@@ -11,7 +11,7 @@ import {
 } from '@react-navigation/native';
 import { ChevronLeft } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { errorText } from '../../../api';
 import { useCampusRooms } from '../../../api/hooks';
 import { campus } from '../../../campus/campusData';
@@ -19,7 +19,8 @@ import { useLocationConsent } from '../../../campus/consent';
 import { isOnCampus, locationLabel, toLatLng } from '../../../campus/geo';
 import { useCampusLocation } from '../../../campus/location/useCampusLocation';
 import { useFloorEstimate } from '../../../campus/location/useFloorEstimate';
-import { CampusMapView } from '../../../campus/map/CampusMapView';
+import { CampusMapView, type CameraFocus } from '../../../campus/map/CampusMapView';
+import { CUTAWAY_STOREY } from '../../../campus/map/CampusArchitecture';
 import type { MapMarker } from '../../../campus/map/CampusScene';
 import { StreetMapView } from '../../../campus/map/StreetMapView';
 import {
@@ -37,18 +38,24 @@ import {
   countRooms,
 } from '../../../campus/map/components/FloorPlan';
 import { LocationSourceLabel } from '../../../campus/map/components/LocationSourceLabel';
-import { AppText, Avatar, Button, IconButton } from '../../../components';
-import { Glass, useGlass } from '../../../components/motion';
+import { LocationFloorSelector } from '../../../campus/map/components/LocationFloorSelector';
+import { AppText, Avatar, Button, IconButton, Seg } from '../../../components';
+import { Glass, TAB_BAR_SPACE, useGlass } from '../../../components/motion';
 import type { ScreenParams } from '../../../navigation/types';
-import { colors, fonts, ls, radius, size, space } from '../../../theme';
+import { colors, fonts, ls, radius, space } from '../../../theme';
 
-type Route = RouteProp<{ CampusMap: ScreenParams['CampusMap'] }, 'CampusMap'>;
+type MapRoutes = { CampusMap: ScreenParams['CampusMap']; Map: ScreenParams['CampusMap'] };
+type Route = RouteProp<MapRoutes>;
+
+const campusOverview: CameraFocus = { x: -20, z: 145, distance: 585, yaw: -0.36 };
 
 /** Screen 20 (and 20b): 3D campus map, destination room, "Vị trí của tôi". */
 export function CampusMapScreen() {
   const consentGranted = useLocationConsent().status === 'granted';
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const roomId = useRoute<Route>().params?.roomId;
+  const route = useRoute<Route>();
+  const roomId = route.params?.roomId;
+  const hasTabBar = route.name === 'Map';
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
 
@@ -79,16 +86,34 @@ export function CampusMapScreen() {
   }, [roomId, roomsQuery.data]);
 
   const [selected, setSelected] = useState<string | null>(null);
+  const [inspectionFloor, setInspectionFloor] = useState<number | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [focus, setFocus] = useState<{ x: number; z: number } | null>(null);
+  const [focus, setFocus] = useState<CameraFocus>(campusOverview);
 
   const targetBlockCode = target?.blockCode ?? null;
-  useEffect(() => {
-    if (target?.point) {
-      setFocus({ x: target.point.x, z: target.point.z });
+  const selectedBlock = campus.blocks.find(block => block.code === selected);
+  const inspectFloor = (floor: number | null, block = selectedBlock) => {
+    if (!block) return;
+    setInspectionFloor(floor);
+    setFocus({
+      ...polygonCentroid(block.outline),
+      altitude: floor === null ? Math.max(0, (block.floors - 1) * CUTAWAY_STOREY / 2 - 7.5) : -3,
+      distance: floor === null ? 140 : 120,
+      pitch: floor === null ? 0.47 : 0.72,
+      yaw: 0.42,
+    });
+  };
+  const showBlock = (code: string | null) => {
+    setSelected(code);
+    const block = campus.blocks.find(candidate => candidate.code === code);
+    if (block) {
+      inspectFloor(null, block);
+    } else {
+      setInspectionFloor(null);
+      setFocus(campusOverview);
     }
-  }, [target]);
+  };
 
   // My location: consent + screen focus gate the watcher (OS permission and
   // app foreground are checked inside the hook).
@@ -109,10 +134,11 @@ export function CampusMapScreen() {
               z: loc.fix.z,
               acc: loc.fix.acc,
               floor: floorEst.floor,
+              capturedAt: loc.fixReceivedAt,
             },
           ]
         : [],
-    [loc.fix, floorEst.floor],
+    [loc.fix, loc.fixReceivedAt, floorEst.floor],
   );
 
   // Where I am in lat/lng for the street map: the filtered fix, else the last
@@ -174,12 +200,14 @@ export function CampusMapScreen() {
   useEffect(() => {
     if (loc.fix && !gotFix.current) {
       gotFix.current = true;
-      setFocus({ x: loc.fix.x, z: loc.fix.z });
+      if (!selected && !roomId) {
+        setFocus({ x: loc.fix.x, z: loc.fix.z });
+      }
     }
     if (!loc.fix) {
       gotFix.current = false;
     }
-  }, [loc.fix]);
+  }, [loc.fix, roomId, selected]);
 
   const onMyLocation = () => {
     if (!consentGranted) {
@@ -188,12 +216,36 @@ export function CampusMapScreen() {
     }
     setSharing(s => !s);
   };
+  const locate = () => {
+    if (loc.fix) {
+      setSelected(null);
+      setInspectionFloor(null);
+      setFocus({ x: loc.fix.x, z: loc.fix.z, distance: 120 });
+    }
+  };
 
   // What the bottom card describes.
   const showTarget =
     target != null && (selected == null || selected === targetBlockCode);
   const cardBlockCode = showTarget ? targetBlockCode : selected;
   const cardBlock = campus.blocks.find(b => b.code === cardBlockCode) ?? null;
+  const planRooms = useMemo(() => {
+    const rooms = new Map(campus.rooms.map(room => [`${room.building}:${room.code}`, room]));
+    for (const room of roomsQuery.data ?? []) {
+      const building = room.buildingCode.toUpperCase();
+      const code = room.code?.trim() || room.name;
+      rooms.set(`${building}:${code}`, {
+        building,
+        code,
+        name: room.name,
+        floor: room.floor,
+        capacity: room.capacity ?? null,
+        xM: room.xM,
+        zM: room.zM,
+      });
+    }
+    return [...rooms.values()];
+  }, [roomsQuery.data]);
 
   const myLabel = loc.fix
     ? locationLabel(loc.fix.block, floorEst.floor, floorEst.source)
@@ -212,47 +264,65 @@ export function CampusMapScreen() {
   const roomError =
     roomId && roomsQuery.isError ? errorText(roomsQuery.error) : null;
 
-  const cardBottom = Math.max(insets.bottom, 12) + size.navBar + 36;
+  const bottomSpacing = hasTabBar ? TAB_BAR_SPACE : 12;
   const canGoBack = roomId != null && navigation.canGoBack();
 
   return (
     <View style={styles.root}>
+      {focused ? <StatusBar barStyle={street || planOpen ? 'light-content' : 'dark-content'} /> : null}
       {street ? (
         <StreetMapView campus={campusLatLng} me={me} />
       ) : (
         <CampusMapView
+          architecture
+          inspectionFloor={inspectionFloor}
+          onFloorPress={inspectFloor}
           targetBlock={targetBlockCode}
           targetFloor={target?.floor ?? null}
           targetPoint={target?.point ?? null}
+          targetRoomCode={target?.label ?? null}
           selectedBlock={selected}
+          expandedBlock={selected}
           markers={myMarkers}
           focus={focus}
-          onBlockPress={block => setSelected(block?.code ?? null)}
+          onBlockPress={block => showBlock(block?.code ?? null)}
+          onLocate={loc.fix ? locate : undefined}
         />
       )}
 
       <LinearGradient
         pointerEvents="none"
-        colors={['#000000', 'rgba(0,0,0,0)']}
+        colors={street ? ['#000000', 'rgba(0,0,0,0)'] : ['#eee8d8', 'rgba(238,232,216,0)']}
         locations={[0.2, 1]}
         style={[styles.fadeTop, { height: 130 + insets.top }]}
       />
-      <View style={[styles.top, { top: insets.top + 8 }]}>
-        {canGoBack ? (
-          <IconButton
-            icon={ChevronLeft}
-            accessibilityLabel="Quay lại"
-            onPress={() => navigation.goBack()}
-          />
-        ) : null}
-        <Glass level="solid" style={styles.titlePill}>
-          <Text style={styles.title}>
-            {street ? 'Bản đồ đường phố' : 'Bản đồ campus'}
-          </Text>
-        </Glass>
-      </View>
+      <SafeAreaView
+        edges={['top', 'left', 'right']}
+        pointerEvents="box-none"
+        style={styles.topDock}
+      >
+        <View style={styles.top}>
+          {canGoBack ? (
+            <IconButton
+              icon={ChevronLeft}
+              accessibilityLabel="Quay lại"
+              onPress={() => navigation.goBack()}
+            />
+          ) : null}
+          <Glass level="solid" style={styles.titlePill}>
+            <Text style={styles.title}>
+              {street ? 'Bản đồ đường phố' : selectedBlock ? `${selectedBlock.name} · Mặt cắt 3D` : 'Campus EIU · Bản đồ 3D'}
+            </Text>
+          </Glass>
+        </View>
+      </SafeAreaView>
 
-      <Glass level="solid" style={[styles.card, { bottom: cardBottom }]}>
+      <SafeAreaView
+        edges={['bottom', 'left', 'right']}
+        pointerEvents="box-none"
+        style={[styles.bottomDock, { paddingBottom: bottomSpacing }]}
+      >
+      <Glass level="solid" style={styles.card}>
         {street ? (
           <>
             <Text style={styles.cardTitle}>
@@ -292,7 +362,7 @@ export function CampusMapScreen() {
                 <Text style={styles.cardTitle}>{cardBlock.name}</Text>
                 <AppText variant="sm">
                   {`${cardBlock.floors} tầng · ${countRooms(
-                    campus.rooms,
+                    planRooms,
                     cardBlock.code,
                   )} phòng`}
                 </AppText>
@@ -303,6 +373,8 @@ export function CampusMapScreen() {
                 <AppText variant="sm">
                   {roomId && roomsQuery.isLoading
                     ? 'Đang tìm phòng…'
+                    : roomId && !target
+                    ? 'Chưa tìm thấy phòng hẹn trong danh mục campus.'
                     : 'Chạm vào một block để xem thông tin.'}
                 </AppText>
               </>
@@ -334,10 +406,30 @@ export function CampusMapScreen() {
             </View>
           </View>
         ) : null}
+        {!street && loc.fix ? (
+          <LocationFloorSelector
+            blockCode={loc.fix.block}
+            manualFloor={floorEst.source === 'manual' ? floorEst.floor : null}
+            onChange={floorEst.setManualFloor}
+          />
+        ) : null}
         {statusText ? (
           <Text style={styles.status} accessibilityRole="alert">
             {statusText}
           </Text>
+        ) : null}
+
+        {!street && selectedBlock ? (
+          <Seg
+            options={[
+              { value: 'all', label: 'Tất cả' },
+              ...Array.from({ length: selectedBlock.floors }, (_, i) => ({
+                value: String(i + 1), label: i === 0 ? 'Trệt' : `Tầng ${i + 1}`,
+              })),
+            ]}
+            value={inspectionFloor === null ? 'all' : String(inspectionFloor)}
+            onChange={value => inspectFloor(value === 'all' ? null : Number(value))}
+          />
         ) : null}
 
         {street ? (
@@ -370,49 +462,65 @@ export function CampusMapScreen() {
           <>
             <View style={styles.acts}>
               <Button
-                title="Sơ đồ tầng"
+                title={showTarget && selected == null && cardBlock ? 'Xem tòa nhà' : 'Sơ đồ tầng'}
                 style={styles.act}
                 disabled={!cardBlock}
-                onPress={() => setPlanOpen(true)}
+                onPress={() => {
+                  if (showTarget && selected == null && cardBlock) {
+                    showBlock(cardBlock.code);
+                  } else {
+                    setPlanOpen(true);
+                  }
+                }}
               />
-              <Button
-                variant="quiet"
-                title={
-                  sharing && consentGranted ? 'Dừng vị trí' : 'Vị trí của tôi'
-                }
-                style={styles.act}
-                onPress={onMyLocation}
-              />
+              {selected ? (
+                <Button
+                  variant="quiet"
+                  title="Toàn campus"
+                  style={styles.act}
+                  onPress={() => showBlock(null)}
+                />
+              ) : (
+                <Button
+                  variant="quiet"
+                  title={sharing && consentGranted ? 'Dừng vị trí' : 'Vị trí của tôi'}
+                  style={styles.act}
+                  onPress={onMyLocation}
+                />
+              )}
             </View>
-            <View style={styles.acts}>
-              <Button
-                variant="quiet"
-                title="Bản đồ đường phố"
-                style={styles.act}
-                onPress={() => setStreet(true)}
-              />
-            </View>
+            {!selected ? (
+              <View style={styles.acts}>
+                <Button
+                  variant="quiet"
+                  title="Bản đồ đường phố"
+                  style={styles.act}
+                  onPress={() => setStreet(true)}
+                />
+              </View>
+            ) : null}
           </>
         )}
       </Glass>
 
-      <Text
-        style={[styles.attribution, { bottom: cardBottom - 20 }]}
-        pointerEvents="none"
-      >
-        © OpenStreetMap contributors
-      </Text>
+      {street || !selected ? (
+        <Text style={styles.attribution} pointerEvents="none">
+          © OpenStreetMap contributors
+        </Text>
+      ) : null}
+      </SafeAreaView>
 
       {planOpen && cardBlock ? (
         <FloorPlan
           block={cardBlock}
-          rooms={campus.rooms}
+          rooms={planRooms}
           targetCode={
             showTarget && target?.blockCode === cardBlock.code
               ? target.label
               : null
           }
-          initialFloor={showTarget ? target?.floor : null}
+          initialFloor={inspectionFloor ?? (showTarget ? target?.floor : null)}
+          contentBottomPadding={hasTabBar ? TAB_BAR_SPACE : undefined}
           onBack={() => setPlanOpen(false)}
         />
       ) : null}
@@ -423,10 +531,9 @@ export function CampusMapScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   fadeTop: { position: 'absolute', top: 0, left: 0, right: 0 },
+  topDock: { position: 'absolute', top: 0, left: 0, right: 0, paddingTop: 8, paddingHorizontal: 14 },
+  bottomDock: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: 12 },
   top: {
-    position: 'absolute',
-    left: 14,
-    right: 14,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -445,9 +552,6 @@ const styles = StyleSheet.create({
     color: colors.fg,
   },
   card: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
     borderRadius: radius.sheet,
     padding: 14,
     gap: 4,
@@ -486,8 +590,8 @@ const styles = StyleSheet.create({
   acts: { flexDirection: 'row', gap: 8, marginTop: space.sm },
   act: { flex: 1, height: 46 },
   attribution: {
-    position: 'absolute',
-    left: 16,
+    marginLeft: 4,
+    marginTop: 4,
     fontSize: 10,
     fontFamily: fonts.medium,
     color: colors.fg3,

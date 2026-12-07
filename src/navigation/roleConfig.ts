@@ -103,6 +103,7 @@ export const ROLE_SPECS: Record<UserRole, RoleSpec> = {
       'Chat',
       'LocationConsent',
       'LiveMeeting',
+      'CampusMap',
     ],
   },
   LECTURER: {
@@ -128,6 +129,7 @@ export const ROLE_SPECS: Record<UserRole, RoleSpec> = {
       'Chat',
       'LocationConsent',
       'LiveMeeting',
+      'CampusMap',
       'Availability',
       'MeetingRecord',
     ],
@@ -155,7 +157,7 @@ export function tabNamesForRole(role: UserRole): string[] {
 /** Every screen a role can reach (tab roots + stack screens). */
 export function screensForRole(role: UserRole): ScreenName[] {
   const spec = ROLE_SPECS[role];
-  return [...spec.tabs.map(t => t.root), ...spec.stack];
+  return [...new Set([...spec.tabs.map(t => t.root), ...spec.stack])];
 }
 
 /** Welcome only shows when the `welcomeSeen` flag was never stored. */

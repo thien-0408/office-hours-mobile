@@ -7,8 +7,11 @@ import {
   type Group,
 } from 'three';
 import { DEFAULT_FLOOR_HEIGHT_M } from '../geo';
+import { recordLocationRender } from '../../firebase/performance';
 import type { Block, XZ } from '../campusData';
 import type { CameraStore } from './cameraStore';
+import { getFloorLayout, hasSchematicInterior } from './floorLayouts';
+import { BuildingCutaway, CampusDistrict } from './CampusArchitecture';
 import {
   createEdgesGeometry,
   createGroundGeometry,
@@ -18,10 +21,13 @@ import {
 import {
   accuracyRingRadius,
   blockHeight,
+  EXPANDED_FLOOR_GAP,
+  boundsOf,
   cameraPose,
   dotRadius,
   scaleOutline,
   toWorld,
+  type Bounds,
 } from './mapMath';
 
 // STYLE-MOCHY 8.10: every block grey, the destination is the only bright white.
@@ -65,6 +71,10 @@ const groundMaterial = new MeshStandardMaterial({
   roughness: 1,
   metalness: 0,
 });
+const districtGround = new MeshStandardMaterial({ color: '#c2bf98', roughness: 1 });
+const districtWall = new MeshStandardMaterial({ color: '#e6dfce', roughness: 0.87 });
+const districtRoof = new MeshStandardMaterial({ color: '#ab6249', roughness: 0.86 });
+const districtRoofAlternate = new MeshStandardMaterial({ color: '#687d80', roughness: 0.86 });
 const glowMaterialOuter = new MeshBasicMaterial({
   color: MAP_COLORS.glow,
   transparent: true,
@@ -85,6 +95,7 @@ export type MapMarker = {
   z: number;
   acc?: number | null;
   floor?: number | null;
+  capturedAt?: number | null;
   /** Dot fill. TODO(textures): use the person's portrait. */
   fill?: string;
 };
@@ -99,7 +110,12 @@ export type CampusSceneProps = {
   targetFloor?: number | null;
   /** Where to put the destination pin (room xM/zM or the block centroid). */
   targetPoint?: { x: number; z: number } | null;
+  targetRoomCode?: string | null;
+  architecture?: boolean;
+  inspectionFloor?: number | null;
   selectedBlock?: string | null;
+  expandedBlock?: string | null;
+  reducedMotion?: boolean;
   markers?: readonly MapMarker[];
   floorHeightM?: number;
 };
@@ -122,7 +138,7 @@ function CameraRig({ store }: { store: CameraStore }) {
   return null;
 }
 
-function Ground({ boundary }: { boundary: readonly XZ[] }) {
+function Ground({ boundary, architectural }: { boundary: readonly XZ[]; architectural?: boolean }) {
   const geometry = useMemo(() => createGroundGeometry(boundary), [boundary]);
   const line = useMemo(() => createOutlineLineGeometry(boundary), [boundary]);
   useEffect(() => () => geometry?.dispose(), [geometry]);
@@ -135,7 +151,7 @@ function Ground({ boundary }: { boundary: readonly XZ[] }) {
       <mesh
         geometry={geometry}
         position={[0, -0.05, 0]}
-        material={groundMaterial}
+        material={architectural ? districtGround : groundMaterial}
       />
       {line ? (
         <lineSegments geometry={line} material={boundaryMaterial} />
@@ -151,9 +167,10 @@ type SliceProps = {
   selected?: boolean;
   /** White, unlit (destination). */
   target?: boolean;
+  material?: MeshStandardMaterial;
 };
 
-function Slice({ outline, y0, y1, selected, target }: SliceProps) {
+function Slice({ outline, y0, y1, selected, target, material }: SliceProps) {
   const geometry = useMemo(
     () => createPrismGeometry(outline, y0, y1),
     [outline, y0, y1],
@@ -172,7 +189,7 @@ function Slice({ outline, y0, y1, selected, target }: SliceProps) {
       <mesh
         geometry={geometry}
         material={
-          target ? targetMaterial : selected ? selectedMaterial : blockMaterial
+          target ? targetMaterial : material ?? (selected ? selectedMaterial : blockMaterial)
         }
       />
       {edges ? (
@@ -265,6 +282,124 @@ const BlockMesh = React.memo(function BlockMeshInner({
     </>
   );
 });
+
+function PlanRooms({ layout, bounds, height, target }: {
+  layout: NonNullable<ReturnType<typeof getFloorLayout>>;
+  bounds: Bounds;
+  height: number;
+  target: string | null;
+}) {
+  const sizeX = bounds.maxX - bounds.minX;
+  const sizeZ = bounds.maxZ - bounds.minZ;
+  const longAxisX = sizeX >= sizeZ;
+  return (
+    <>
+      {[...layout.rooms, ...layout.core].map((area, i) => {
+        const along = (area.x + area.width / 2) / layout.width;
+        const across = (area.z + area.depth / 2) / layout.depth;
+        const span = area.width / layout.width * 0.97;
+        const depth = area.depth / layout.depth * 0.93;
+        const x = bounds.minX + (longAxisX ? along : across) * sizeX;
+        const z = bounds.minZ + (longAxisX ? 1 - across : along) * sizeZ;
+        const [wx, , wz] = toWorld(x, z);
+        return (
+          <mesh
+            key={`${area.code}-${i}`}
+            position={[wx, height * 0.35, wz]}
+            material={area.code === target ? targetMaterial : blockMaterial}
+          >
+            <boxGeometry args={[
+              sizeX * (longAxisX ? span : depth),
+              height * 0.38,
+              sizeZ * (longAxisX ? depth : span),
+            ]} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+}
+
+function ExpandedBlock({
+  block,
+  targetFloor,
+  targetRoomCode,
+  floorHeightM,
+  reducedMotion,
+}: {
+  block: Block;
+  targetFloor: number | null;
+  targetRoomCode: string | null;
+  floorHeightM: number;
+  reducedMotion: boolean;
+}) {
+  const levels = useMemo(() => Array.from({ length: block.floors }, (_, i) => i), [block.floors]);
+  const bounds = useMemo(() => boundsOf(block.outline), [block.outline]);
+  const showInterior = hasSchematicInterior(block.code);
+  const groups = useRef<Array<Group | null>>([]);
+  const progress = useRef(reducedMotion ? 1 : 0);
+  const invalidate = useThree(state => state.invalidate);
+  useFrame((_, delta) => {
+    if (progress.current >= 1) {
+      return;
+    }
+    progress.current = reducedMotion ? 1 : Math.min(1, progress.current + Math.min(delta, 0.05) / 0.32);
+    const gap = (1 - (1 - progress.current) ** 3) * floorHeightM * EXPANDED_FLOOR_GAP;
+    groups.current.forEach((group, i) => {
+      if (group) {
+        group.position.y = i * (floorHeightM + gap);
+      }
+    });
+    if (progress.current < 1) {
+      invalidate();
+    }
+  });
+  return (
+    <>
+      {levels.map(i => {
+        const layout = getFloorLayout(block.code, i + 1);
+        const target = targetFloor === i + 1;
+        const hasTargetRoom = target && layout?.rooms.some(room => room.code === targetRoomCode);
+        return (
+          <group
+            key={i}
+            ref={group => { groups.current[i] = group; }}
+            position={[0, i * floorHeightM * (reducedMotion ? 1 + EXPANDED_FLOOR_GAP : 1), 0]}
+          >
+            <Slice
+              outline={block.outline}
+              y0={0}
+              y1={showInterior ? floorHeightM * 0.16 : floorHeightM}
+              target={target && !hasTargetRoom}
+            />
+            {layout ? (
+              <PlanRooms
+                layout={layout}
+                bounds={bounds}
+                height={floorHeightM}
+                target={target ? targetRoomCode : null}
+              />
+            ) : showInterior ? (
+              Array.from({ length: 7 }, (_, index) => {
+                const x = bounds.minX + (bounds.maxX - bounds.minX) * index / 6;
+                const width = (bounds.maxZ - bounds.minZ) * 0.27;
+                return [0.135, 0.865].map(side => {
+                  const z = bounds.minZ + (bounds.maxZ - bounds.minZ) * side;
+                  const [wx, , wz] = toWorld(x, z);
+                  return (
+                    <mesh key={`${index}-${side}`} position={[wx, floorHeightM * 0.48, wz]} material={blockMaterial}>
+                      <boxGeometry args={[0.55, floorHeightM * 0.65, width]} />
+                    </mesh>
+                  );
+                });
+              })
+            ) : null}
+          </group>
+        );
+      })}
+    </>
+  );
+}
 
 /** Facing-the-camera person dot: white border, fill inside, ring on the ground. */
 function PersonMarker({
@@ -367,11 +502,25 @@ export function CampusScene({
   targetBlock = null,
   targetFloor = null,
   targetPoint = null,
+  targetRoomCode = null,
+  architecture = false,
+  inspectionFloor = null,
   selectedBlock = null,
+  expandedBlock = null,
+  reducedMotion = false,
   markers = [],
   floorHeightM = DEFAULT_FLOOR_HEIGHT_M,
 }: CampusSceneProps) {
   const invalidate = useThree(s => s.invalidate);
+  const inspected = architecture ? blocks.find(block => block.code === expandedBlock) : undefined;
+  const capture = markers.find(marker => marker.id === 'me')?.capturedAt;
+  const recordedCapture = useRef<number | null>(null);
+  useFrame(() => {
+    if (capture != null && recordedCapture.current !== capture) {
+      recordedCapture.current = capture;
+      recordLocationRender(capture);
+    }
+  });
   // Props changed -> draw one more frame (frameloop="demand").
   useEffect(() => {
     invalidate();
@@ -380,19 +529,52 @@ export function CampusScene({
     targetBlock,
     targetFloor,
     targetPoint,
+    targetRoomCode,
+    architecture,
+    inspectionFloor,
     selectedBlock,
+    expandedBlock,
+    reducedMotion,
     markers,
     blocks,
   ]);
 
   return (
     <>
-      <color attach="background" args={[MAP_COLORS.background]} />
-      <hemisphereLight args={['#ffffff', '#3a3a3a', 1.0]} />
-      <directionalLight position={[160, 240, 120]} intensity={1.7} />
+      <color attach="background" args={[architecture ? '#eee8d8' : MAP_COLORS.background]} />
+      <hemisphereLight args={['#ffffff', architecture ? '#908877' : '#3a3a3a', architecture ? 1.45 : 1.0]} />
+      <directionalLight position={[160, 240, 120]} intensity={architecture ? 1.35 : 1.7} />
       <CameraRig store={camera} />
-      <Ground boundary={boundary} />
-      {blocks.map(block => (
+      {inspected ? (
+        <BuildingCutaway
+          key={inspected.code}
+          block={inspected}
+          floor={inspectionFloor}
+          target={targetBlock === inspected.code ? targetRoomCode : null}
+          reducedMotion={reducedMotion}
+        />
+      ) : (
+        <Ground boundary={boundary} architectural={architecture} />
+      )}
+      {architecture && !inspected ? (
+        <CampusDistrict blocks={blocks} target={targetBlock} />
+      ) : null}
+      {!inspected && blocks.map((block, i) => architecture ? (
+        <group key={block.code}>
+          <Slice outline={block.outline} y0={0} y1={block.floors * floorHeightM} material={districtWall} />
+          <Slice outline={block.outline} y0={block.floors * floorHeightM} y1={block.floors * floorHeightM + 0.8}
+            target={targetBlock === block.code} material={i % 3 ? districtRoof : districtRoofAlternate} />
+        </group>
+      ) : block.code === expandedBlock ? (
+        <ExpandedBlock
+          key={block.code}
+          block={block}
+          targetFloor={targetBlock === expandedBlock ? targetFloor : null}
+          targetRoomCode={targetBlock === expandedBlock ? targetRoomCode : null}
+          floorHeightM={floorHeightM}
+          reducedMotion={reducedMotion}
+        />
+      ) : (
         <BlockMesh
           key={block.code}
           block={block}
@@ -402,14 +584,14 @@ export function CampusScene({
           floorHeightM={floorHeightM}
         />
       ))}
-      {targetPoint ? (
+      {!inspected && targetPoint && (!expandedBlock || expandedBlock !== targetBlock) ? (
         <TargetPin
           point={targetPoint}
           floor={targetFloor}
           floorHeightM={floorHeightM}
         />
       ) : null}
-      {markers.map(m => (
+      {!inspected && markers.map(m => (
         <PersonMarker key={m.id} marker={m} floorHeightM={floorHeightM} />
       ))}
     </>

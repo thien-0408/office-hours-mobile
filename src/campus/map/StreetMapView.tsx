@@ -280,7 +280,7 @@ export function StreetMapView({
       </GestureDetector>
 
       <View
-        style={[styles.controls, { top: insets.top + controlsTop }]}
+        style={[styles.controls, { top: insets.top + controlsTop, right: insets.right + 14 }]}
         pointerEvents="box-none"
       >
         <IconButton
@@ -367,7 +367,6 @@ const styles = StyleSheet.create({
   },
   controls: {
     position: 'absolute',
-    right: 14,
     gap: 8,
     alignItems: 'center',
   },

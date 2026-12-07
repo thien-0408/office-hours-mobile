@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import {
   GestureDetector,
   useExclusiveGestures,
@@ -18,16 +18,25 @@ import {
 import { LocateFixed, Minus, Plus } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Canvas } from '@react-three/fiber/native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { IconButton } from '../../components';
 import { fonts } from '../../theme';
 import { campus } from '../campusData';
 import type { Block, XZ } from '../campusData';
 import { createCameraStore, type CameraStore } from './cameraStore';
 import { CampusScene, MAP_COLORS, type MapMarker } from './CampusScene';
+import { pickCutawayFloor } from './CampusArchitecture';
 import {
   CAMERA_FOV_DEG,
+  CAMERA_PITCH,
   blockHeight,
   boundsOf,
+  expandedFloorHeights,
   pickBlock,
   polygonCentroid,
   projectToScreen,
@@ -41,32 +50,90 @@ export type CampusMapViewProps = {
   targetBlock?: string | null;
   targetFloor?: number | null;
   targetPoint?: { x: number; z: number } | null;
+  targetRoomCode?: string | null;
+  architecture?: boolean;
+  inspectionFloor?: number | null;
+  onFloorPress?: (floor: number) => void;
   selectedBlock?: string | null;
+  expandedBlock?: string | null;
   markers?: readonly MapMarker[];
   /** Camera centre; changing it re-centres the map. Defaults to the campus centre. */
-  focus?: { x: number; z: number } | null;
+  focus?: CameraFocus | null;
   /** Called with the tapped block, or null when the ground is tapped. */
   onBlockPress?: (block: Block | null) => void;
+  onLocate?: () => void;
   /** "+ / −" and recenter buttons (fallback for gestures). Default true. */
   showControls?: boolean;
   /** Extra top offset (px) for the controls, below the screen's own header. */
   controlsTop?: number;
 };
 
+export type CameraFocus = {
+  x: number;
+  z: number;
+  distance?: number;
+  altitude?: number;
+  yaw?: number;
+  pitch?: number;
+};
+
 const DEFAULT_DISTANCE = 340;
 const TAP_MAX_DISTANCE = 12;
+const DOUBLE_TAP_DELAY_MS = 120;
+const FOCUS_DURATION_MS = 240;
 const BUTTON_ZOOM = 1.5;
 const DOUBLE_TAP_ZOOM = 2;
 
-type Label = { code: string; text: string; x: number; y: number };
+type LabelPositions = Readonly<Record<string, { x: number; y: number }>>;
 
 function labelText(block: Block): string {
   return block.code === 'CANTEEN' ? 'Căn tin' : block.code;
 }
 
+function BlockLabel({
+  code,
+  label,
+  positions,
+  hot,
+  architectural,
+}: {
+  code: string;
+  label: string;
+  positions: SharedValue<LabelPositions>;
+  hot: boolean;
+  architectural: boolean;
+}) {
+  const position = useAnimatedStyle(() => {
+    const point = positions.value[code];
+    return {
+      opacity: point ? 1 : 0,
+      transform: [
+        { translateX: point ? point.x - (architectural ? 22 : 40) : 0 },
+        { translateY: point ? point.y - 8 : 0 },
+      ],
+    };
+  });
+  return (
+    <Animated.Text
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+      style={[
+        styles.label,
+        hot && styles.labelHot,
+        architectural && styles.architectureLabel,
+        position,
+      ]}
+      numberOfLines={1}
+    >
+      {label}
+    </Animated.Text>
+  );
+}
+
 /**
  * 2D block codes pinned to the 3D roofs. Subscribes to the camera store and
- * re-projects at most once per animation frame; the GL canvas never re-renders.
+ * re-projects once per animation frame. Shared transforms move the labels
+ * without reconciling the React tree or changing native layout on each pan.
  */
 function BlockLabels({
   blocks,
@@ -75,6 +142,8 @@ function BlockLabels({
   height,
   targetBlock,
   selectedBlock,
+  expandedBlock,
+  architectural,
 }: {
   blocks: readonly Block[];
   camera: CameraStore;
@@ -82,6 +151,8 @@ function BlockLabels({
   height: number;
   targetBlock: string | null;
   selectedBlock: string | null;
+  expandedBlock: string | null;
+  architectural: boolean;
 }) {
   const anchors = useMemo(
     () =>
@@ -92,19 +163,19 @@ function BlockLabels({
           text: labelText(b),
           x: c.x,
           z: c.z,
-          y: blockHeight(b.floors),
+          y: b.code === expandedBlock ? expandedFloorHeights(b)[0] : blockHeight(b.floors),
         };
       }),
-    [blocks],
+    [blocks, expandedBlock],
   );
-  const [labels, setLabels] = useState<Label[]>([]);
+  const positions = useSharedValue<LabelPositions>({});
 
   useEffect(() => {
     let frame: number | null = null;
     const compute = () => {
       frame = null;
       const s = camera.get();
-      const out: Label[] = [];
+      const out: Record<string, { x: number; y: number }> = {};
       for (const a of anchors) {
         const p = projectToScreen(a.x, a.z, a.y, width, height, s);
         if (
@@ -116,9 +187,9 @@ function BlockLabels({
         ) {
           continue;
         }
-        out.push({ code: a.code, text: a.text, x: p.x, y: p.y });
+        out[a.code] = { x: p.x, y: p.y };
       }
-      setLabels(out);
+      positions.value = out;
     };
     const schedule = () => {
       if (frame == null) {
@@ -133,26 +204,20 @@ function BlockLabels({
         cancelAnimationFrame(frame);
       }
     };
-  }, [anchors, camera, width, height]);
+  }, [anchors, camera, positions, width, height]);
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {labels.map(l => {
-        const hot = l.code === targetBlock || l.code === selectedBlock;
-        return (
-          <Text
-            key={l.code}
-            style={[
-              styles.label,
-              hot && styles.labelHot,
-              { left: l.x - 40, top: l.y - 8 },
-            ]}
-            numberOfLines={1}
-          >
-            {l.text}
-          </Text>
-        );
-      })}
+      {anchors.map(anchor => (
+        <BlockLabel
+          key={anchor.code}
+          code={anchor.code}
+          label={anchor.text}
+          positions={positions}
+          hot={anchor.code === targetBlock || anchor.code === selectedBlock}
+          architectural={architectural}
+        />
+      ))}
     </View>
   );
 }
@@ -170,14 +235,21 @@ export function CampusMapView({
   targetBlock = null,
   targetFloor = null,
   targetPoint = null,
+  targetRoomCode = null,
+  architecture = false,
+  inspectionFloor = null,
+  onFloorPress,
   selectedBlock = null,
+  expandedBlock = null,
   markers = [],
   focus = null,
   onBlockPress,
+  onLocate,
   showControls = true,
   controlsTop = 64,
 }: CampusMapViewProps) {
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const size = useRef({ width: 1, height: 1 });
   const [viewSize, setViewSize] = useState({ width: 1, height: 1 });
   const bounds = useMemo(() => boundsOf(boundary), [boundary]);
@@ -186,8 +258,10 @@ export function CampusMapView({
     const initial: CameraState = {
       x: focus?.x ?? centre.x,
       z: focus?.z ?? centre.z,
-      yaw: 0,
-      distance: DEFAULT_DISTANCE,
+      yaw: focus?.yaw ?? 0,
+      distance: focus?.distance ?? DEFAULT_DISTANCE,
+      altitude: focus?.altitude ?? 0,
+      ...(focus?.pitch !== undefined ? { pitch: focus.pitch } : {}),
     };
     return createCameraStore(initial, bounds);
     // Created once per boundary; `focus` changes go through the effect below.
@@ -196,12 +270,49 @@ export function CampusMapView({
 
   const focusX = focus?.x;
   const focusZ = focus?.z;
+  const focusDistance = focus?.distance;
+  const focusAltitude = focus?.altitude;
+  const focusYaw = focus?.yaw;
+  const focusPitch = focus?.pitch;
+  const focusFrame = useRef<number | null>(null);
+  const stopFocus = useCallback(() => {
+    if (focusFrame.current !== null) {
+      cancelAnimationFrame(focusFrame.current);
+      focusFrame.current = null;
+    }
+  }, []);
   useEffect(() => {
     if (focusX == null || focusZ == null) {
       return;
     }
-    camera.set({ ...camera.get(), x: focusX, z: focusZ });
-  }, [camera, focusX, focusZ]);
+    const from = camera.get();
+    const distance = focusDistance ?? from.distance;
+    const altitude = focusAltitude ?? 0;
+    const yaw = focusYaw ?? from.yaw;
+    const pitch = focusPitch ?? CAMERA_PITCH;
+    if (reducedMotion || focusDistance == null) {
+      camera.set({ ...from, x: focusX, z: focusZ, distance, altitude, yaw, pitch });
+      return;
+    }
+    let startedAt: number | undefined;
+    const advance = (time: number) => {
+      startedAt ??= time;
+      const t = Math.min(1, (time - startedAt) / FOCUS_DURATION_MS);
+      const eased = 1 - (1 - t) ** 3;
+      camera.set({
+        ...from,
+        x: from.x + (focusX - from.x) * eased,
+        z: from.z + (focusZ - from.z) * eased,
+        distance: from.distance + (distance - from.distance) * eased,
+        altitude: (from.altitude ?? 0) + (altitude - (from.altitude ?? 0)) * eased,
+        yaw: from.yaw + (yaw - from.yaw) * eased,
+        pitch: (from.pitch ?? CAMERA_PITCH) + (pitch - (from.pitch ?? CAMERA_PITCH)) * eased,
+      });
+      focusFrame.current = t < 1 ? requestAnimationFrame(advance) : null;
+    };
+    focusFrame.current = requestAnimationFrame(advance);
+    return stopFocus;
+  }, [camera, focusAltitude, focusDistance, focusPitch, focusX, focusYaw, focusZ, reducedMotion, stopFocus]);
 
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -235,6 +346,7 @@ export function CampusMapView({
       lastPan.current = { x: 0, y: 0 };
     },
     onUpdate: e => {
+      stopFocus();
       const dx = e.translationX - lastPan.current.x;
       const dy = e.translationY - lastPan.current.y;
       lastPan.current = { x: e.translationX, y: e.translationY };
@@ -250,6 +362,7 @@ export function CampusMapView({
       lastPinch.current = { scale: 1, fx: null, fy: 0 };
     },
     onUpdate: e => {
+      stopFocus();
       const prev = lastPinch.current;
       const factor = e.scale / prev.scale;
       const { width, height } = size.current;
@@ -270,6 +383,7 @@ export function CampusMapView({
       lastRotation.current = 0;
     },
     onUpdate: e => {
+      stopFocus();
       const d = e.rotation - lastRotation.current;
       lastRotation.current = e.rotation;
       camera.rotate(d);
@@ -281,11 +395,13 @@ export function CampusMapView({
   const doubleTap = useTapGesture({
     runOnJS: true,
     numberOfTaps: 2,
+    maxDelay: DOUBLE_TAP_DELAY_MS,
     maxDistance: TAP_MAX_DISTANCE,
     onDeactivate: e => {
       if (e.canceled) {
         return;
       }
+      stopFocus();
       const { width, height } = size.current;
       camera.zoomAt(DOUBLE_TAP_ZOOM, e.x, e.y, width, height);
     },
@@ -299,22 +415,34 @@ export function CampusMapView({
       }
       const { width, height } = size.current;
       const ray = screenToRay(e.x, e.y, width, height, camera.get());
-      pressRef.current?.(pickBlock(ray, blocksRef.current));
+      if (architecture && expandedBlock) {
+        const block = blocksRef.current.find(candidate => candidate.code === expandedBlock);
+        if (block && inspectionFloor === null) {
+          const floor = pickCutawayFloor(ray, block);
+          if (floor !== null) onFloorPress?.(floor);
+        }
+        return;
+      }
+      pressRef.current?.(pickBlock(ray, blocksRef.current, undefined, expandedBlock));
     },
   });
   const taps = useExclusiveGestures(doubleTap, tap);
   const gesture = useSimultaneousGestures(pan, pinch, rotation, taps);
 
   const zoomBy = (factor: number) => {
+    stopFocus();
     const { width, height } = size.current;
     camera.zoomAt(factor, width / 2, height / 2, width, height);
   };
   const recenter = () => {
+    stopFocus();
     camera.set({
       x: focus?.x ?? centre.x,
       z: focus?.z ?? centre.z,
-      yaw: 0,
-      distance: DEFAULT_DISTANCE,
+      yaw: focus?.yaw ?? 0,
+      distance: focus?.distance ?? DEFAULT_DISTANCE,
+      altitude: focus?.altitude ?? 0,
+      pitch: focus?.pitch ?? CAMERA_PITCH,
     });
   };
 
@@ -333,20 +461,27 @@ export function CampusMapView({
             targetBlock={targetBlock}
             targetFloor={targetFloor}
             targetPoint={targetPoint}
+            targetRoomCode={targetRoomCode}
+            architecture={architecture}
+            inspectionFloor={inspectionFloor}
             selectedBlock={selectedBlock}
+            expandedBlock={expandedBlock}
+            reducedMotion={reducedMotion}
             markers={markers}
           />
         </Canvas>
       </View>
 
-      <BlockLabels
+      {(!architecture || !expandedBlock) ? <BlockLabels
         blocks={blocks}
         camera={camera}
         width={viewSize.width}
         height={viewSize.height}
         targetBlock={targetBlock}
         selectedBlock={selectedBlock}
-      />
+        expandedBlock={expandedBlock}
+        architectural={architecture}
+      /> : null}
 
       <GestureDetector gesture={gesture}>
         <View
@@ -358,7 +493,7 @@ export function CampusMapView({
 
       {showControls ? (
         <View
-          style={[styles.controls, { top: insets.top + controlsTop }]}
+          style={[styles.controls, { top: insets.top + controlsTop, right: insets.right + 14 }]}
           pointerEvents="box-none"
         >
           <IconButton
@@ -373,8 +508,8 @@ export function CampusMapView({
           />
           <IconButton
             icon={LocateFixed}
-            accessibilityLabel="Về giữa bản đồ"
-            onPress={recenter}
+            accessibilityLabel={onLocate ? 'Về vị trí của tôi' : 'Về giữa bản đồ'}
+            onPress={onLocate ?? recenter}
           />
         </View>
       ) : null}
@@ -387,6 +522,8 @@ const styles = StyleSheet.create({
   canvas: { flex: 1 },
   label: {
     position: 'absolute',
+    left: 0,
+    top: 0,
     width: 80,
     textAlign: 'center',
     fontSize: 10.5,
@@ -397,9 +534,17 @@ const styles = StyleSheet.create({
     textShadowRadius: 3,
   },
   labelHot: { fontSize: 12.5 },
+  architectureLabel: {
+    width: 44,
+    color: '#fff9ed',
+    backgroundColor: '#324642',
+    borderRadius: 8,
+    paddingVertical: 3,
+    overflow: 'hidden',
+    textShadowRadius: 0,
+  },
   controls: {
     position: 'absolute',
-    right: 14,
     gap: 8,
     alignItems: 'center',
   },

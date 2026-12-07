@@ -1,5 +1,5 @@
 {
- "_note": "Read by eye from the floor plans in EIU's public virtual tour (https://eiu.edu.vn/KhamPhaEIU/index.htm), so names and capacities need checking on site. Plans for upper floors of Blocks 4, 5, 6 are not in the tour. 207.B6 comes from the International Affairs office page. Lecturer office rooms must be confirmed separately.",
+ "_note": "Read by eye from the floor plans in EIU's public virtual tour (https://eiu.edu.vn/KhamPhaEIU/index.htm), so names and capacities need checking on site. Plans for upper floors of Blocks 4, 5, 6 are not in the tour. 207.B6 comes from the International Affairs office page. B10 room codes and named uses come from the B10-T1 through B10-T4 drawings dated 18.02.2025. Lecturer office rooms must be confirmed separately.",
  "rooms": [
   {
    "building": "B3",
@@ -798,6 +798,510 @@
    "code": "419.B8",
    "name": "Phòng học",
    "capacity": 40
+  },
+  {
+   "building": "B10",
+   "floor": 1,
+   "code": "101.B10",
+   "name": "Kho",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 1,
+   "code": "102.B10",
+   "name": "V?n ph?ng Trung t?m Ngo?i ng?",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 1,
+   "code": "103.B10",
+   "name": "Kho Becamex",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 1,
+   "code": "104.B10",
+   "name": "Ph?ng h?p Trung t?m Ngo?i ng?",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 1,
+   "code": "106.B10",
+   "name": "V?n ph?ng Trung t?m Ngo?i ng?",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 1,
+   "code": "108.B10",
+   "name": "Ph?ng k? thu?t",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "201.B10",
+   "name": "Ph?ng Aerobic",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "202.B10",
+   "name": "Ph?ng 202",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "203.B10",
+   "name": "Ph?ng 203",
+   "capacity": 100
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "204.B10",
+   "name": "Ph?ng 204",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "205.B10",
+   "name": "Ph?ng 205",
+   "capacity": 100
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "206.B10",
+   "name": "Ph?ng 206",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "207.B10",
+   "name": "Ph?ng 207",
+   "capacity": 100
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "208.B10",
+   "name": "Ph?ng 208",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "209.B10",
+   "name": "Ph?ng 209",
+   "capacity": 100
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "210.B10",
+   "name": "Ph?ng 210",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "211.B10",
+   "name": "Ph?ng 211",
+   "capacity": 100
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "212.B10",
+   "name": "Kho Trung t?m Ngo?i ng?",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "214.B10",
+   "name": "Ph?ng 214",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "216.B10",
+   "name": "Ph?ng 216",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "218.B10",
+   "name": "Ph?ng 218",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "220.B10",
+   "name": "Kho Becamex",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "222.B10",
+   "name": "Kho Becamex",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 2,
+   "code": "224.B10",
+   "name": "V?n ph?ng kho Becamex",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "301.B10",
+   "name": "Ph?ng 301",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "302.B10",
+   "name": "Ph?ng 302",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "303.B10",
+   "name": "Ph?ng 303",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "304.B10",
+   "name": "Ph?ng 304",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "305.B10",
+   "name": "Ph?ng 305",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "306.B10",
+   "name": "Ph?ng 306",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "307.B10",
+   "name": "Ph?ng 307",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "308.B10",
+   "name": "Ph?ng 308",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "309.B10",
+   "name": "Ph?ng 309",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "310.B10",
+   "name": "Ph?ng 310",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "311.B10",
+   "name": "Ph?ng 311",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "312.B10",
+   "name": "Ph?ng gi?i lao",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "313.B10",
+   "name": "Ph?ng 313",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "314.B10",
+   "name": "Ph?ng 314",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "315.B10",
+   "name": "Ph?ng 315",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "316.B10",
+   "name": "Ph?ng 316",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "317.B10",
+   "name": "Ph?ng 317",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "318.B10",
+   "name": "Ph?ng 318",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "319.B10",
+   "name": "Ph?ng 319",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "320.B10",
+   "name": "Ph?ng 320",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "321.B10",
+   "name": "Ph?ng 321",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "322.B10",
+   "name": "Ph?ng 322",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "323.B10",
+   "name": "Ph?ng 323",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 3,
+   "code": "324.B10",
+   "name": "Ph?ng 324",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "401.B10",
+   "name": "Ph?ng 401",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "402.B10",
+   "name": "Ph?ng 402",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "403.B10",
+   "name": "Ph?ng 403",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "404.B10",
+   "name": "Ph?ng 404",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "405.B10",
+   "name": "Ph?ng 405",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "406.B10",
+   "name": "Ph?ng 406",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "407.B10",
+   "name": "Ph?ng 407",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "408.B10",
+   "name": "Ph?ng 408",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "409.B10",
+   "name": "Ph?ng 409",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "410.B10",
+   "name": "Ph?ng 410",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "411.B10",
+   "name": "Ph?ng 411",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "412.B10",
+   "name": "Ph?ng gi?i lao",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "413.B10",
+   "name": "Ph?ng 413",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "414.B10",
+   "name": "Ph?ng 414",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "415.B10",
+   "name": "Ph?ng 415",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "416.B10",
+   "name": "Ph?ng 416",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "417.B10",
+   "name": "Ph?ng 417",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "418.B10",
+   "name": "Ph?ng 418",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "419.B10",
+   "name": "Ph?ng 419",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "420.B10",
+   "name": "Ph?ng 420",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "421.B10",
+   "name": "Ph?ng 421",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "422.B10",
+   "name": "Ph?ng 422",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "423.B10",
+   "name": "Ph?ng 423",
+   "capacity": null
+  },
+  {
+   "building": "B10",
+   "floor": 4,
+   "code": "424.B10",
+   "name": "Ph?ng 424",
+   "capacity": null
   },
   {
    "building": "B11",

@@ -27,6 +27,7 @@ export type UseCampusLocationOptions = {
 
 export type UseCampusLocationResult = {
   fix: LocationFix | null;
+  fixReceivedAt: number | null;
   status: LocationStatus;
   /** Last raw reading, accepted or not (accuracy display, debugging). */
   lastReading: LocationReading | null;
@@ -41,6 +42,7 @@ export function useCampusLocation({
   intervalMs = WATCH_INTERVAL_MS,
 }: UseCampusLocationOptions): UseCampusLocationResult {
   const [fix, setFix] = useState<LocationFix | null>(null);
+  const fixReceivedAt = useRef<number | null>(null);
   const [status, setStatus] = useState<LocationStatus>('off');
   const [lastReading, setLastReading] = useState<LocationReading | null>(null);
   const [foreground, setForeground] = useState(
@@ -108,6 +110,7 @@ export function useCampusLocation({
             state = result.state;
             if (result.fix) {
               hasFix = true;
+              fixReceivedAt.current = Date.now();
               setFix(result.fix);
               setStatus('ok');
               onFixRef.current?.(result.fix, reading);
@@ -143,5 +146,5 @@ export function useCampusLocation({
     }
   }, [enabled]);
 
-  return { fix, status, lastReading };
+  return { fix, fixReceivedAt: fix ? fixReceivedAt.current : null, status, lastReading };
 }

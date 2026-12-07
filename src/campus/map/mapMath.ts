@@ -5,6 +5,7 @@ import {
   roomFloor,
 } from '../geo';
 import type { Block, XZ } from '../campusData';
+import { hasSchematicInterior } from './floorLayouts';
 
 /**
  * Pure math for the campus map (no three.js, no React) so it is unit-testable.
@@ -204,6 +205,9 @@ export type CameraState = {
   yaw: number;
   /** Camera-to-target distance in metres. */
   distance: number;
+  /** Vertical aim for architectural views. Campus navigation stays at ground level. */
+  altitude?: number;
+  pitch?: number;
 };
 
 export function clampCamera(
@@ -216,6 +220,8 @@ export function clampCamera(
     z: Math.min(bounds.maxZ + margin, Math.max(bounds.minZ - margin, s.z)),
     yaw: s.yaw,
     distance: Math.min(MAX_DISTANCE, Math.max(MIN_DISTANCE, s.distance)),
+    ...(s.altitude !== undefined ? { altitude: s.altitude } : {}),
+    ...(s.pitch !== undefined ? { pitch: s.pitch } : {}),
   };
 }
 
@@ -238,7 +244,7 @@ export function panCamera(
   const rx = Math.cos(s.yaw);
   const rz = -Math.sin(s.yaw);
   // Ground distance covered per vertical pixel is stretched by 1/sin(pitch).
-  const forward = (dyPx * k) / Math.sin(CAMERA_PITCH);
+  const forward = (dyPx * k) / Math.sin(s.pitch ?? CAMERA_PITCH);
   const right = -dxPx * k;
   return {
     ...s,
@@ -266,11 +272,13 @@ export function rotateCamera(
 export type CameraPose = { position: Vec3; target: Vec3 };
 
 export function cameraPose(s: CameraState): CameraPose {
-  const horizontal = s.distance * Math.cos(CAMERA_PITCH);
-  const height = s.distance * Math.sin(CAMERA_PITCH);
+  const pitch = s.pitch ?? CAMERA_PITCH;
+  const horizontal = s.distance * Math.cos(pitch);
+  const altitude = s.altitude ?? 0;
+  const height = altitude + s.distance * Math.sin(pitch);
   const cx = s.x - Math.sin(s.yaw) * horizontal;
   const cz = s.z - Math.cos(s.yaw) * horizontal;
-  return { position: toWorld(cx, cz, height), target: toWorld(s.x, s.z, 0) };
+  return { position: toWorld(cx, cz, height), target: toWorld(s.x, s.z, altitude) };
 }
 
 // ---- picking --------------------------------------------------------------
@@ -314,6 +322,16 @@ export function screenToRay(
 
 const PICK_SAMPLES = 8;
 
+export const EXPANDED_FLOOR_GAP = 1.3;
+
+export function expandedFloorHeights(block: Block, floorHeightM = DEFAULT_FLOOR_HEIGHT_M) {
+  const top = hasSchematicInterior(block.code) ? 0.805 : 1;
+  return Array.from(
+    { length: block.floors },
+    (_, i) => (i * (1 + EXPANDED_FLOOR_GAP) + top) * floorHeightM,
+  ).reverse();
+}
+
 /**
  * First block hit by the ray. Each prism is sampled at PICK_SAMPLES+1 heights
  * (roof .. ground); the nearest sample inside the outline wins, so walls and
@@ -323,6 +341,7 @@ export function pickBlock(
   ray: Ray,
   blocks: readonly Block[],
   floorHeightM = DEFAULT_FLOOR_HEIGHT_M,
+  expandedBlock?: string | null,
 ): Block | null {
   if (ray.dir[1] >= -1e-6) {
     return null;
@@ -331,8 +350,10 @@ export function pickBlock(
   let bestT = Infinity;
   for (const block of blocks) {
     const h = blockHeight(block.floors, floorHeightM);
-    for (let i = 0; i <= PICK_SAMPLES; i++) {
-      const y = h * (1 - i / PICK_SAMPLES);
+    const heights = block.code === expandedBlock
+      ? expandedFloorHeights(block, floorHeightM)
+      : Array.from({ length: PICK_SAMPLES + 1 }, (_, i) => h * (1 - i / PICK_SAMPLES));
+    for (const y of heights) {
       const t = (y - ray.origin[1]) / ray.dir[1];
       if (t <= 0 || t >= bestT) {
         continue;
@@ -360,7 +381,9 @@ export function isValidCamera(s: CameraState): boolean {
     isFiniteNum(s.x) &&
     isFiniteNum(s.z) &&
     isFiniteNum(s.yaw) &&
-    isFiniteNum(s.distance)
+    isFiniteNum(s.distance) &&
+    (s.altitude === undefined || isFiniteNum(s.altitude)) &&
+    (s.pitch === undefined || isFiniteNum(s.pitch))
   );
 }
 

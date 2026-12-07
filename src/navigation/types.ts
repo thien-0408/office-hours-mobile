@@ -91,6 +91,7 @@ export type StudentStackParamList = {
   | 'Chat'
   | 'LocationConsent'
   | 'LiveMeeting'
+  | 'CampusMap'
 >;
 export type LecturerStackParamList = {
   Tabs: NavigatorScreenParams<LecturerTabParamList>;
@@ -105,6 +106,7 @@ export type LecturerStackParamList = {
   | 'Chat'
   | 'LocationConsent'
   | 'LiveMeeting'
+  | 'CampusMap'
   | 'Availability'
   | 'MeetingRecord'
 >;

@@ -19,6 +19,8 @@ export type Room = {
   code: string;
   name: string;
   capacity: number | null;
+  xM?: number | null;
+  zM?: number | null;
 };
 
 export type Campus = {

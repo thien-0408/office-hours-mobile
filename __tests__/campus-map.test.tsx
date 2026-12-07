@@ -49,6 +49,7 @@ jest.mock('../src/components/motion', () => {
 });
 
 import { CampusMapScreen } from '../src/features/campus/screens/CampusMapScreen';
+import { CampusMapView } from '../src/campus/map/CampusMapView';
 import { FloorPlan } from '../src/campus/map/components/FloorPlan';
 import { LocationSourceLabel } from '../src/campus/map/components/LocationSourceLabel';
 import { campus } from '../src/campus/campusData';
@@ -77,7 +78,7 @@ describe('CampusMapScreen', () => {
   it('renders the map shell with title, attribution and no-room hint', async () => {
     const r = await render(<CampusMapScreen />);
     const t = texts(r);
-    expect(t).toContain('Bản đồ campus');
+    expect(t).toContain('Campus EIU · Bản đồ 3D');
     expect(t).toContain('© OpenStreetMap contributors');
     expect(t).toContain('Chạm vào một block để xem thông tin.');
     await act(async () => r.unmount());
@@ -134,7 +135,55 @@ describe('CampusMapScreen', () => {
   });
 });
 
+it('opens the architectural cutaway and isolates either middle floor', async () => {
+  mockParams = undefined;
+  mockRooms = { data: [] };
+  const r = await render(<CampusMapScreen />);
+  const map = () => r.root.findByType(CampusMapView);
+  const tapFloor = (label: string) => {
+    const control = r.root.findAll(node => node.props.accessibilityRole === 'button' &&
+      typeof node.props.onPress === 'function' &&
+      node.findAllByType(Text).some(text => text.props.children === label))[0];
+    control.props.onPress();
+  };
+  const block = campus.blocks.find(entry => entry.code === 'B11')!;
+  await act(async () => map().props.onBlockPress(block));
+  expect(map().props.architecture).toBe(true);
+  expect(map().props.expandedBlock).toBe('B11');
+  expect(map().props.inspectionFloor).toBeNull();
+  await act(async () => tapFloor('Tầng 2'));
+  expect(map().props.inspectionFloor).toBe(2);
+  await act(async () => map().props.onFloorPress(3));
+  expect(map().props.inspectionFloor).toBe(3);
+  await act(async () => tapFloor('Tất cả'));
+  expect(map().props.inspectionFloor).toBeNull();
+  await act(async () => r.unmount());
+});
+
 describe('FloorPlan (20b)', () => {
+  it('highlights 201.B11 in the PDF-based layout and switches to the ground floor', async () => {
+    const block = campus.blocks.find(b => b.code === 'B11')!;
+    const r = await render(
+      <FloorPlan
+        block={block}
+        rooms={campus.rooms}
+        targetCode="201.B11"
+        initialFloor={2}
+        onBack={jest.fn()}
+      />,
+    );
+    const plan = r.root.findAllByProps({ testID: 'b11-pdf-floor-layout' })[0];
+    const room = plan.findAllByProps({ accessibilityLabel: 'Phòng 201.B11' })[0];
+    expect(room.props.accessibilityState.selected).toBe(true);
+    const ground = r.root.findAll(node => node.props.accessibilityRole === 'button' &&
+      typeof node.props.onPress === 'function' &&
+      node.findAllByType(Text).some(text => text.props.children === 'Trệt'))[0];
+    await act(async () => ground.props.onPress());
+    expect(r.root.findAllByProps({ testID: 'b11-pdf-floor-layout' })).toHaveLength(0);
+    expect(texts(r).some(text => text.includes('Tầng 1 (trệt)'))).toBe(true);
+    await act(async () => r.unmount());
+  });
+
   it('lists rooms of the first floor and highlights the target', async () => {
     const target = campus.rooms.find(r => r.building === 'B11' && r.floor === 3)!;
     const block = campus.blocks.find(b => b.code === 'B11')!;
