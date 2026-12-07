@@ -115,7 +115,7 @@ export function MyScheduleScreen() {
         <View style={styles.actionRow}>
           <Button
             variant="ghost"
-            title="Nhập thời khóa biểu (PDF)"
+            title="Nhập thời khóa biểu"
             onPress={handleOpenScan}
             style={styles.scanButton}
           />

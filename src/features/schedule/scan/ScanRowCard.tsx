@@ -95,6 +95,17 @@ export function ScanRowCard({
         ) : null}
       </View>
 
+      {typeof row.date === 'string' ? (
+        <Field
+          label="Ngày (nếu có)"
+          value={row.date}
+          onChangeText={v => edit({ date: v })}
+          error={errors.date}
+          placeholder="DD/MM/YYYY"
+          maxLength={10}
+        />
+      ) : null}
+
       <View style={styles.pair}>
         <View style={styles.half}>
           <Field

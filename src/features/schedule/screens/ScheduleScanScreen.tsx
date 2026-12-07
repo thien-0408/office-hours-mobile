@@ -17,18 +17,23 @@ import {
 } from '../pdf/readTimetablePdfs';
 import { ScanReview } from '../scan/ScanReview';
 import { fromTimetableRows, type ScanRow } from '../scan/rows';
+import {
+  readTimetableImage,
+  timetableImageErrorText,
+  TIMETABLE_IMAGE_MIME_TYPES,
+} from '../scan/readTimetableImage';
 
 type Step =
-  | { name: 'pick'; busy: boolean; notice: string | null }
+  | { name: 'pick'; busy: 'pdf' | 'image' | null; notice: string | null }
   | { name: 'review'; rows: ScanRow[]; sourceFiles: string[] }
   | { name: 'done'; result: ImportScheduleResult };
 
-/** 18. Nhập thời khóa biểu từ PDF: chọn file (18a), soát lại (18b), xong. */
+/** 18. Nhập thời khóa biểu từ PDF hoặc ảnh, rồi soát lại trước khi lưu. */
 export function ScheduleScanScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const [step, setStep] = useState<Step>({
     name: 'pick',
-    busy: false,
+    busy: null,
     notice: null,
   });
 
@@ -40,18 +45,24 @@ export function ScheduleScanScreen() {
     }
   };
   const toPick = (notice: string | null = null) =>
-    setStep({ name: 'pick', busy: false, notice });
+    setStep({ name: 'pick', busy: null, notice });
 
-  const onPick = async () => {
-    setStep({ name: 'pick', busy: true, notice: null });
+  const onPick = async (kind: 'pdf' | 'image') => {
+    setStep({ name: 'pick', busy: kind, notice: null });
     try {
       const picked = await DocumentPicker.getDocumentAsync({
-        type: 'application/pdf',
-        multiple: true,
+        type: kind === 'pdf' ? 'application/pdf' : TIMETABLE_IMAGE_MIME_TYPES,
+        multiple: kind === 'pdf',
         copyToCacheDirectory: true,
       });
       if (picked.canceled || picked.assets.length === 0) {
         toPick();
+        return;
+      }
+      if (kind === 'image') {
+        const asset = picked.assets[0];
+        const rows = await readTimetableImage(asset);
+        setStep({ name: 'review', rows, sourceFiles: [asset.name] });
         return;
       }
       const { rows, sourceFiles } = await readTimetablePdfs(
@@ -63,7 +74,7 @@ export function ScheduleScanScreen() {
       );
       setStep({ name: 'review', rows: fromTimetableRows(rows), sourceFiles });
     } catch (e) {
-      toPick(timetablePdfErrorText(e));
+      toPick(kind === 'pdf' ? timetablePdfErrorText(e) : timetableImageErrorText(e));
     }
   };
 
@@ -74,22 +85,35 @@ export function ScheduleScanScreen() {
           <TopNav onBack={close} />
         </View>
         <View style={styles.body}>
-          <Text style={styles.title}>Nhập thời khóa biểu (PDF)</Text>
+          <Text style={styles.title}>Nhập thời khóa biểu</Text>
           <Text style={styles.line}>
             Chọn file PDF thời khóa biểu tải từ phòng Đào tạo. Có thể chọn nhiều
             file một lần, ví dụ file lý thuyết và file thực hành.
           </Text>
           <Text style={styles.line}>
-            Chỉ nhận đúng file mẫu của trường, không nhận ảnh chụp.
+            Hoặc chọn ảnh JPG, PNG hay WebP tối đa 8 MB. Ảnh được gửi đến Gemini
+            để nhận dạng. Bạn có thể sửa các dòng trước khi lưu.
           </Text>
           {step.notice ? <Text style={styles.err}>{step.notice}</Text> : null}
         </View>
         <View style={styles.footer}>
-          <Button title="Chọn file PDF" onPress={onPick} loading={step.busy} />
+          <Button
+            title="Chọn file PDF"
+            onPress={() => onPick('pdf')}
+            loading={step.busy === 'pdf'}
+            disabled={step.busy !== null}
+          />
+          <Button
+            variant="quiet"
+            title="Nhận dạng từ ảnh"
+            onPress={() => onPick('image')}
+            loading={step.busy === 'image'}
+            disabled={step.busy !== null}
+          />
           <Button
             variant="quiet"
             title="Nhập tay"
-            disabled={step.busy}
+            disabled={step.busy !== null}
             onPress={() =>
               setStep({ name: 'review', rows: [], sourceFiles: [] })
             }

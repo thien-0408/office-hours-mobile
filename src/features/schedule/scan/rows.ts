@@ -29,7 +29,7 @@ export const DAY_LABELS = [
   'Chủ Nhật',
 ] as const;
 
-export type RowField = 'dayOfWeek' | 'startTime' | 'endTime' | 'title' | 'room';
+export type RowField = 'dayOfWeek' | 'startTime' | 'endTime' | 'title' | 'room' | 'date';
 export type RowErrors = Partial<Record<RowField, string>>;
 
 export interface ScanRow {
@@ -41,9 +41,9 @@ export interface ScanRow {
   endTime: string;
   title: string;
   room: string;
-  /** PDF rows are always 'high'. 'low' is kept for the review card's warning state. */
+  /** Image rows that need extra attention are marked 'low'. */
   confidence: 'high' | 'low';
-  /** Carried through from the PDF; not editable in the review card. */
+  /** The date printed on the timetable, where available. */
   date?: string | null;
   subjectCode?: string;
   group?: string;
@@ -118,6 +118,19 @@ function minutes(hhmm: string): number {
   return h * 60 + m;
 }
 
+function validDate(value: string): boolean {
+  const match = /^(\d{2})\/(\d{2})(?:\/(\d{4}))?$/.exec(value);
+  if (!match) {
+    return false;
+  }
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  const year = Number(match[3] ?? 2000);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return year > 0 && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 /** Local validation, mirroring ScheduleBatchMapper. Empty object = row is valid. */
 export function validateRow(row: ScanRow): RowErrors {
   const errors: RowErrors = {};
@@ -142,6 +155,9 @@ export function validateRow(row: ScanRow): RowErrors {
   }
   if ([...row.room.trim()].length > MAX_ROOM) {
     errors.room = `Tối đa ${MAX_ROOM} ký tự.`;
+  }
+  if (row.date?.trim() && !validDate(row.date.trim())) {
+    errors.date = 'Nhập ngày theo DD/MM hoặc DD/MM/YYYY.';
   }
   return errors;
 }
@@ -174,7 +190,7 @@ export function submitBlock(rows: ScanRow[]): SubmitBlock {
 export function toDtoRow(row: ScanRow): ParsedTimetableRow {
   return {
     day: DAY_LABELS[row.dayOfWeek],
-    date: row.date ?? null,
+    date: row.date?.trim() || null,
     startTime: normalizeTime(row.startTime) ?? row.startTime,
     endTime: normalizeTime(row.endTime) ?? row.endTime,
     subjectCode: row.subjectCode ?? '',
@@ -213,6 +229,7 @@ const SERVER_FIELD: Record<string, RowField> = {
   subjectName: 'title',
   subjectCode: 'title',
   room: 'room',
+  date: 'date',
 };
 
 const SERVER_FIELD_TEXT: Record<RowField, string> = {
@@ -221,6 +238,7 @@ const SERVER_FIELD_TEXT: Record<RowField, string> = {
   endTime: 'Giờ kết thúc chưa hợp lệ hoặc không sau giờ bắt đầu.',
   title: 'Tên môn chưa hợp lệ.',
   room: 'Phòng chưa hợp lệ.',
+  date: 'Ngày chưa hợp lệ.',
 };
 
 export interface MappedBatchErrors {

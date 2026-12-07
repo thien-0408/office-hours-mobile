@@ -209,7 +209,7 @@ describe('mapBatchErrors', () => {
   });
 
   it('unknown row field falls back to a generic text on the title', () => {
-    const m = mapBatchErrors([{ rowIndex: 0, field: 'date', message: 'x' }], 1);
+    const m = mapBatchErrors([{ rowIndex: 0, field: 'unknownField', message: 'x' }], 1);
     expect(m.byRow[0].title).toBe('Giá trị chưa hợp lệ.');
   });
 });
