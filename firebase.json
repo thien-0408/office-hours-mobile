@@ -2,7 +2,13 @@
   "database": {
     "rules": "database.rules.json"
   },
+  "firestore": {
+    "indexes": "firestore.indexes.json"
+  },
   "emulators": {
+    "firestore": {
+      "port": 8089
+    },
     "database": {
       "port": 9000
     },

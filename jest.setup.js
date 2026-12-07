@@ -47,6 +47,36 @@ jest.mock('@react-native-firebase/auth', () => ({
   signInWithCustomToken: jest.fn(),
   signOut: jest.fn(),
 }));
+jest.mock('@react-native-firebase/firestore', () => ({
+  getFirestore: jest.fn(),
+  getDocsFromServer: jest.fn(),
+  collection: jest.fn(),
+  limit: jest.fn(),
+  onSnapshot: jest.fn(() => jest.fn()),
+  orderBy: jest.fn(),
+  query: jest.fn(),
+  startAfter: jest.fn(),
+  where: jest.fn(),
+}));
+jest.mock('@react-native-firebase/database', () => ({
+  getDatabase: jest.fn(),
+  onDisconnect: jest.fn(),
+  onValue: jest.fn(() => jest.fn()),
+  ref: jest.fn(),
+  remove: jest.fn(),
+  set: jest.fn(),
+}));
+jest.mock('@react-native-firebase/perf', () => ({
+  getPerformance: jest.fn(),
+  trace: jest.fn(() => ({ start: jest.fn(), stop: jest.fn() })),
+}));
+jest.mock('@react-native-firebase/messaging', () => ({
+  getMessaging: jest.fn(),
+  getInitialNotification: jest.fn(async () => null),
+  onMessage: jest.fn(() => jest.fn()),
+  onNotificationOpenedApp: jest.fn(() => jest.fn()),
+  setBackgroundMessageHandler: jest.fn(),
+}));
 jest.mock('expo-linear-gradient', () => {
   const React = require('react');
   const { View } = require('react-native');
@@ -117,4 +147,10 @@ jest.mock('expo-file-system', () => ({
   writeAsStringAsync: jest.fn(() => Promise.resolve()),
   cacheDirectory: 'file:///cache/',
   EncodingType: { UTF8: 'utf8', Base64: 'base64' },
+}));
+
+jest.mock('./src/firebase/ai', () => ({
+  getGeminiModel: () => {
+    throw new Error('Configure the Gemini mock before invoking an AI feature.');
+  },
 }));
